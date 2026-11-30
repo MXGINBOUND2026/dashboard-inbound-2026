@@ -82,14 +82,14 @@ with st.sidebar:
     theme_mode_choice = st.radio(
         "Tema Tampilan:",
         options=["Auto", "Light", "Dark"],
-        index=0,
+        index=1,
         horizontal=True,
         label_visibility="collapsed",
         key="ui_theme_mode_selector",
     )
 
-    st.markdown("---")
-    st.header("⚙️ Sinkronisasi & Akses")
+    st.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-section-title">⚙️ Sinkronisasi &amp; Akses</div>', unsafe_allow_html=True)
     if st.button("🔄 Refresh & Tarik Data Terbaru", use_container_width=True):
         st.cache_resource.clear()
         st.cache_data.clear()
@@ -99,10 +99,13 @@ with st.sidebar:
         st.success("Cache dibersihkan! Mengunduh file terbaru...")
         st.rerun()
 
-    st.markdown("---")
-    st.subheader("🔐 Keamanan Executive")
+    st.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
+    st.markdown('<div class="sb-section-title">🔐 Keamanan Executive</div>', unsafe_allow_html=True)
     summary_pass = st.text_input(
-        "Password Summary Exec:", type="password", key="summary_pass_input"
+        "Password Summary Exec:",
+        type="password",
+        placeholder="Masukkan password...",
+        key="summary_pass_input",
     )
 
 IS_DARK = detect_dark_mode(theme_mode_choice)
@@ -114,14 +117,16 @@ if IS_DARK:
         "sidebar_bg": "#0D1B31",
         "card_bg": "linear-gradient(160deg, #132644 0%, #0E1D35 100%)",
         "card_solid": "#11223D",
-        "card_border": "rgba(96, 193, 229, 0.24)",
-        "card_shadow": "0 14px 30px -6px rgba(0, 0, 0, 0.60), 0 4px 12px -2px rgba(0, 90, 156, 0.28), inset 0 1px 0 rgba(160, 224, 239, 0.16)",
-        "card_shadow_hover": "0 20px 38px -6px rgba(0, 0, 0, 0.72), 0 6px 18px -2px rgba(96, 193, 229, 0.28)",
+        "input_bg": "#152B4D",
+        "pill_inactive_bg": "#132644",
+        "card_border": "rgba(96, 193, 229, 0.25)",
+        "card_shadow": "0 14px 30px -6px rgba(0, 0, 0, 0.62), 0 4px 12px -2px rgba(0, 90, 156, 0.28), inset 0 1px 0 rgba(160, 224, 239, 0.16)",
+        "card_shadow_hover": "0 20px 38px -6px rgba(0, 0, 0, 0.75), 0 6px 18px -2px rgba(96, 193, 229, 0.30)",
         "text_primary": "#F1F7FC",
         "text_secondary": "#CBD5E1",
         "text_muted": "#94A3B8",
-        "banner_bg": "linear-gradient(90deg, rgba(27,54,93,0.85) 0%, rgba(0,90,156,0.35) 100%)",
-        "banner_border": PALETTE["cyan"],
+        "banner_bg": "linear-gradient(90deg, #132644 0%, #0F294A 100%)",
+        "banner_accent": PALETTE["cyan"],
         "track_bg": "#1E3A5F",
         "grid_color": "rgba(160, 224, 239, 0.12)",
         "chart_font": "#E2E8F0",
@@ -137,18 +142,20 @@ if IS_DARK:
     }
 else:
     UI_THEME = {
-        "app_bg": "#EDF3F9",
-        "sidebar_bg": "#FFFFFF",
-        "card_bg": "linear-gradient(180deg, #FFFFFF 0%, #F9FCFF 100%)",
+        "app_bg": "#EBF2F8",
+        "sidebar_bg": "#F8FBFE",
+        "card_bg": "linear-gradient(180deg, #FFFFFF 0%, #F7FBFF 100%)",
         "card_solid": "#FFFFFF",
-        "card_border": "rgba(27, 54, 93, 0.10)",
-        "card_shadow": "0 12px 28px -6px rgba(27, 54, 93, 0.12), 0 4px 10px -2px rgba(0, 90, 156, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)",
-        "card_shadow_hover": "0 18px 36px -6px rgba(27, 54, 93, 0.18), 0 6px 14px -2px rgba(0, 90, 156, 0.11)",
+        "input_bg": "#FFFFFF",
+        "pill_inactive_bg": "#FFFFFF",
+        "card_border": "rgba(27, 54, 93, 0.11)",
+        "card_shadow": "0 12px 26px -6px rgba(27, 54, 93, 0.13), 0 4px 10px -2px rgba(0, 90, 156, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.98)",
+        "card_shadow_hover": "0 18px 34px -6px rgba(27, 54, 93, 0.19), 0 6px 14px -2px rgba(0, 90, 156, 0.12)",
         "text_primary": "#1B365D",
         "text_secondary": "#334155",
         "text_muted": "#64748B",
-        "banner_bg": "linear-gradient(90deg, #FFFFFF 0%, #E6F4FA 100%)",
-        "banner_border": PALETTE["blue"],
+        "banner_bg": "linear-gradient(90deg, #FFFFFF 0%, #E8F4FB 100%)",
+        "banner_accent": PALETTE["blue"],
         "track_bg": "#DCE8F5",
         "grid_color": "rgba(27, 54, 93, 0.08)",
         "chart_font": "#334155",
@@ -159,16 +166,16 @@ else:
         "tbl_sub_bg": "#005A9C",
         "zona_c_line": PALETTE["navy"],
         "trend_line": PALETTE["blue"],
-        "trend_fill": "rgba(96, 193, 229, 0.26)",
+        "trend_fill": "rgba(96, 193, 229, 0.28)",
         "trend_marker": PALETTE["navy"],
     }
 
 # =========================================================
-# CSS STYLING (MODERN 3D BENTO CARDS - 0 EXTRA RAM)
+# CSS STYLING (MODERN 3D BENTO CARDS & SIDEBAR NAV PILLS)
 # =========================================================
 st.markdown(
     f"""<style>
-/* Canvas & Sidebar Adaptive Background */
+/* Canvas & Compact Top Spacing */
 [data-testid="stAppViewContainer"] {{
     background-color: {UI_THEME['app_bg']} !important;
     color: {UI_THEME['text_primary']};
@@ -176,47 +183,90 @@ st.markdown(
 header[data-testid="stHeader"] {{
     background: transparent !important;
 }}
-[data-testid="stSidebar"] {{
-    background-color: {UI_THEME['sidebar_bg']} !important;
-    border-right: 1px solid {UI_THEME['card_border']};
-    box-shadow: 4px 0 24px rgba(27, 54, 93, 0.08);
-}}
-[data-testid="stSidebar"] * {{
-    color: {UI_THEME['text_primary']};
+.block-container {{
+    padding-top: 1.35rem !important;
+    padding-bottom: 2rem !important;
+    padding-left: 1.8rem !important;
+    padding-right: 1.8rem !important;
+    max-width: 100% !important;
 }}
 
-/* Sidebar Brand Card & Menu Pills */
+/* Sidebar Container & Compact Spacing */
+[data-testid="stSidebar"] {{
+    background-color: {UI_THEME['sidebar_bg']} !important;
+    border-right: 1px solid {UI_THEME['card_border']} !important;
+    box-shadow: 6px 0 24px rgba(27, 54, 93, 0.08);
+}}
+[data-testid="stSidebarContent"] {{
+    padding-top: 1.1rem !important;
+}}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
+    gap: 0.45rem !important;
+}}
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] .stMarkdown p {{
+    color: {UI_THEME['text_primary']} !important;
+}}
+
+/* Native Inputs & Dropdowns Theme Adaptation (Light & Dark) */
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div,
+[data-baseweb="base-input"] {{
+    background-color: {UI_THEME['input_bg']} !important;
+    border-color: {UI_THEME['card_border']} !important;
+    border-radius: 11px !important;
+    color: {UI_THEME['text_primary']} !important;
+}}
+[data-baseweb="select"] span,
+[data-baseweb="select"] div,
+[data-baseweb="input"] input {{
+    color: {UI_THEME['text_primary']} !important;
+}}
+[data-baseweb="tag"] {{
+    background-color: #005A9C !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+}}
+[data-baseweb="tag"] span {{
+    color: #FFFFFF !important;
+}}
+h1, h2, h3, h4, .stSubheader {{
+    color: {UI_THEME['text_primary']} !important;
+}}
+
+/* Sidebar Brand Card */
 .sb-brand-card {{
     background: {UI_THEME['card_bg']};
     border: 1px solid {UI_THEME['card_border']};
     border-radius: 16px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
     box-shadow: {UI_THEME['card_shadow']};
 }}
 .sb-brand-top {{
     display: flex;
     align-items: center;
-    gap: 11px;
-    margin-bottom: 10px;
+    gap: 10px;
+    margin-bottom: 9px;
 }}
 .sb-logo-circle {{
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     background: linear-gradient(135deg, #1B365D 0%, #005A9C 100%);
-    border: 2px solid #60C1E5;
+    border: 1.5px solid #60C1E5;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    box-shadow: 0 4px 10px rgba(0, 90, 156, 0.30);
+    font-size: 17px;
+    box-shadow: 0 4px 10px rgba(0, 90, 156, 0.28);
 }}
 .sb-brand-title {{
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
     color: {UI_THEME['text_primary']} !important;
     letter-spacing: 0.3px;
+    line-height: 1.2;
 }}
 .sb-brand-sub {{
     font-size: 11px;
@@ -236,11 +286,103 @@ header[data-testid="stHeader"] {{
     border-radius: 999px;
 }}
 .sb-section-label {{
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.6px;
     color: {UI_THEME['text_muted']} !important;
-    margin: 8px 0 4px 2px;
+    margin: 4px 0 2px 2px;
+}}
+.sb-section-title {{
+    font-size: 13.5px;
+    font-weight: 800;
+    color: {UI_THEME['text_primary']} !important;
+    margin: 2px 0 4px 0;
+}}
+.sb-divider {{
+    height: 1px;
+    background: {UI_THEME['card_border']};
+    margin: 6px 0;
+}}
+
+/* Custom Sidebar Navigation Pill Buttons (Menu Utama) */
+.st-key-sidebar_main_menu div[role="radiogroup"] {{
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+}}
+.st-key-sidebar_main_menu label[data-baseweb="radio"] {{
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 9px 13px !important;
+    border-radius: 12px !important;
+    background: {UI_THEME['pill_inactive_bg']} !important;
+    border: 1px solid {UI_THEME['card_border']} !important;
+    box-shadow: 0 3px 8px rgba(27, 54, 93, 0.06) !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}}
+.st-key-sidebar_main_menu label[data-baseweb="radio"]:hover {{
+    border-color: #60C1E5 !important;
+    transform: translateX(2px);
+}}
+.st-key-sidebar_main_menu label[data-baseweb="radio"] > div:first-of-type {{
+    display: none !important;
+}}
+.st-key-sidebar_main_menu label[data-baseweb="radio"] p {{
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: {UI_THEME['text_primary']} !important;
+    margin: 0 !important;
+}}
+.st-key-sidebar_main_menu label[data-baseweb="radio"]:has(input:checked) {{
+    background: linear-gradient(135deg, #1B365D 0%, #005A9C 100%) !important;
+    border-color: #60C1E5 !important;
+    box-shadow: 0 6px 15px rgba(0, 90, 156, 0.30) !important;
+}}
+.st-key-sidebar_main_menu label[data-baseweb="radio"]:has(input:checked) p,
+.st-key-sidebar_main_menu label[data-baseweb="radio"]:has(input:checked) span {{
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+}}
+
+/* Custom Sidebar Segmented Theme Switcher (Auto | Light | Dark) */
+.st-key-ui_theme_mode_selector div[role="radiogroup"] {{
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 4px !important;
+    background: {UI_THEME['pill_inactive_bg']} !important;
+    border: 1px solid {UI_THEME['card_border']} !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    width: 100% !important;
+    box-shadow: 0 3px 8px rgba(27, 54, 93, 0.05) !important;
+}}
+.st-key-ui_theme_mode_selector label[data-baseweb="radio"] {{
+    margin: 0 !important;
+    padding: 5px 4px !important;
+    border-radius: 9px !important;
+    justify-content: center !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    transition: all 0.18s ease !important;
+}}
+.st-key-ui_theme_mode_selector label[data-baseweb="radio"] > div:first-of-type {{
+    display: none !important;
+}}
+.st-key-ui_theme_mode_selector label[data-baseweb="radio"] p {{
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: {UI_THEME['text_secondary']} !important;
+    margin: 0 !important;
+}}
+.st-key-ui_theme_mode_selector label[data-baseweb="radio"]:has(input:checked) {{
+    background: #005A9C !important;
+    box-shadow: 0 3px 8px rgba(0, 90, 156, 0.28) !important;
+}}
+.st-key-ui_theme_mode_selector label[data-baseweb="radio"]:has(input:checked) p {{
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
 }}
 
 /* 3D Bento Container for Charts & Blocks */
@@ -257,13 +399,12 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     box-shadow: {UI_THEME['card_shadow_hover']} !important;
 }}
 
-/* Hero Header 3D Card */
+/* Hero Header 3D Card (Clean Rounded Border Without Curved Bracket Artifact) */
 .hero-header {{
     background: {UI_THEME['card_bg']};
     border: 1px solid {UI_THEME['card_border']};
-    border-left: 6px solid #005A9C;
     border-radius: 18px;
-    padding: 18px 24px;
+    padding: 16px 22px;
     margin-bottom: 14px;
     display: flex;
     justify-content: space-between;
@@ -287,10 +428,10 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     justify-content: center;
     font-size: 22px;
     color: #FFFFFF;
-    box-shadow: 0 6px 14px rgba(0, 90, 156, 0.30);
+    box-shadow: 0 6px 14px rgba(0, 90, 156, 0.28);
 }}
 .hero-title {{
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 800;
     color: {UI_THEME['text_primary']};
     margin: 0;
@@ -313,14 +454,14 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     border-radius: 4px;
 }}
 .update-badge {{
-    background: linear-gradient(135deg, rgba(0, 90, 156, 0.14) 0%, rgba(96, 193, 229, 0.22) 100%);
+    background: linear-gradient(135deg, rgba(0, 90, 156, 0.12) 0%, rgba(96, 193, 229, 0.22) 100%);
     border: 1px solid #60C1E5;
     color: {UI_THEME['text_primary']};
     padding: 7px 14px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    box-shadow: 0 3px 10px rgba(96, 193, 229, 0.18);
+    box-shadow: 0 3px 10px rgba(96, 193, 229, 0.16);
 }}
 
 /* Marquee Ticker Card */
@@ -334,7 +475,6 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     white-space: nowrap;
     background: {UI_THEME['card_bg']};
     border: 1px solid {UI_THEME['card_border']};
-    border-left: 4px solid #60C1E5;
     padding: 9px 0;
     border-radius: 14px;
     box-sizing: border-box;
@@ -355,10 +495,12 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     background: {UI_THEME['card_bg']};
     border: 1px solid {UI_THEME['card_border']};
     border-radius: 18px;
-    padding: 16px 18px;
+    padding: 15px 17px;
     margin-bottom: 10px;
     box-shadow: {UI_THEME['card_shadow']};
     transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
 }}
 .kpi-card:hover {{
     transform: translateY(-2px);
@@ -372,7 +514,7 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     gap: 6px;
 }}
 .kpi-label {{
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.45px;
@@ -386,7 +528,7 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     white-space: nowrap;
 }}
 .kpi-value {{
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     color: {UI_THEME['text_primary']};
     line-height: 1.15;
@@ -409,19 +551,30 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     border-radius: 999px;
 }}
 
-/* Section Banner & Reference Boxes */
+/* Section Banner (Inner Pill Indicator — Clean Rounded Corners) */
 .section-banner {{
     background: {UI_THEME['banner_bg']};
     border: 1px solid {UI_THEME['card_border']};
-    border-left: 5px solid {UI_THEME['banner_border']};
     padding: 10px 16px;
     border-radius: 14px;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
     color: {UI_THEME['text_primary']};
     margin: 12px 0;
     box-shadow: {UI_THEME['card_shadow']};
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }}
+.banner-accent-pill {{
+    display: inline-block;
+    width: 5px;
+    height: 20px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #1B365D 0%, #005A9C 55%, #60C1E5 100%);
+    flex-shrink: 0;
+}}
+
 .sla-legend {{
     display: flex;
     flex-wrap: wrap;
@@ -438,7 +591,6 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
 .kpi-ref-box {{
     background: {UI_THEME['card_solid']};
     border: 1px solid {UI_THEME['card_border']};
-    border-left: 5px solid #60C1E5;
     padding: 10px 14px;
     border-radius: 12px;
     font-size: 12px;
@@ -456,13 +608,25 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     overflow: hidden;
     margin-bottom: 12px;
 }}
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p {{
+    color: {UI_THEME['text_primary']} !important;
+    font-weight: 700 !important;
+}}
 
 /* Buttons Subtle 3D Depth */
 .stButton > button, .stDownloadButton > button {{
+    background: {UI_THEME['card_solid']} !important;
+    color: {UI_THEME['text_primary']} !important;
     border-radius: 12px !important;
     border: 1px solid {UI_THEME['card_border']} !important;
     box-shadow: 0 4px 10px rgba(27, 54, 93, 0.08) !important;
     font-weight: 600 !important;
+    transition: all 0.18s ease !important;
+}}
+.stButton > button:hover, .stDownloadButton > button:hover {{
+    border-color: #60C1E5 !important;
+    transform: translateY(-1px);
 }}
 
 .dot-green {{ display:inline-block; width:10px; height:10px; background:#28a745; border-radius:3px; margin-right:5px; }}
@@ -631,6 +795,15 @@ def sync_parquet_from_gdrive():
             return False
 
 
+def render_section_banner(text_html):
+    return (
+        f'<div class="section-banner">'
+        f'<span class="banner-accent-pill"></span>'
+        f'<span>{text_html}</span>'
+        f'</div>'
+    )
+
+
 # Helper HTML Infographic Card (3D Elevated Bento Style)
 def render_kpi_card(
     title,
@@ -667,7 +840,8 @@ def render_kpi_card(
         else ""
     )
     return (
-        f'<div class="kpi-card" style="border-top: 4px solid {accent_color};">'
+        f'<div class="kpi-card">'
+        f'<div style="position:absolute;top:0;left:0;right:0;height:4px;background:{accent_color};"></div>'
         f'<div class="kpi-top"><span class="kpi-label">{title}</span>{pill_html}</div>'
         f'<div class="kpi-value" style="color:{resolved_val_color};">{value_str}</div>'
         f'<div class="kpi-sub">{sub_str}</div>'
@@ -812,8 +986,8 @@ try:
         for col in ["Type_Shipment", "lt_inbound_bucket", "lt_entry_bucket"]
     )
 
-    st.sidebar.markdown("---")
-    st.sidebar.header("🔍 Filter Data Dashboard")
+    st.sidebar.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
+    st.sidebar.markdown('<div class="sb-section-title">🔍 Filter Data Dashboard</div>', unsafe_allow_html=True)
 
     @st.cache_data(ttl=3600, show_spinner=False)
     def get_filter_options(schema_ready):
@@ -1006,13 +1180,14 @@ try:
     active_page_badge = (
         "MAIN DASHBOARD" if active_menu == "📊 Main Dashboard" else "EXECUTIVE SUMMARY"
     )
+    badge_accent = PALETTE["cyan"] if IS_DARK else PALETTE["blue"]
 
     st.markdown(
         f'<div class="hero-header">'
         f'<div class="hero-left">'
         f'<div class="hero-emblem">🚚</div>'
         f'<div>'
-        f'<div class="hero-title">Dashboard Inbound 2026 &bull; <span style="color:#005A9C;">{active_page_badge}</span></div>'
+        f'<div class="hero-title">Dashboard Inbound 2026 &bull; <span style="color:{badge_accent};">{active_page_badge}</span></div>'
         f'<div class="hero-subtitle">Monitoring SLA Runsheet, UnInbound, &amp; Kepatuhan HRS Real-Time</div>'
         f'<div class="hero-bar">'
         f'<span style="background:{PALETTE["navy"]};"></span>'
@@ -1290,7 +1465,9 @@ try:
 
             if view_choice == "📊 Analisis Infografis UnRunsheet":
                 st.markdown(
-                    '<div class="section-banner">📊 Visualisasi Komposisi Zona &amp; Distribusi Usia SLA (Aging)</div>',
+                    render_section_banner(
+                        "📊 Visualisasi Komposisi Zona &amp; Distribusi Usia SLA (Aging)"
+                    ),
                     unsafe_allow_html=True,
                 )
                 unrunsheet_status_clause = (
@@ -1442,6 +1619,10 @@ try:
                                 textfont=dict(color=UI_THEME["chart_title"], size=12),
                                 cliponaxis=False,
                             )
+                            try:
+                                fig_bar.update_traces(marker_cornerradius=8)
+                            except Exception:
+                                pass
                             fig_bar.update_layout(
                                 title=dict(
                                     text="<b>Distribusi Aging UnRunsheet (SLA Scale)</b>",
@@ -1489,6 +1670,10 @@ try:
                             textfont=dict(color=UI_THEME["chart_title"], size=12),
                             cliponaxis=False,
                         )
+                        try:
+                            fig_top.update_traces(marker_cornerradius=8)
+                        except Exception:
+                            pass
                         fig_top.update_layout(
                             title=dict(
                                 text="<b>🔥 Top 5 Kecamatan Dengan Backlog UnRunsheet Tertinggi</b>",
@@ -1766,7 +1951,7 @@ try:
 
             else:
                 st.markdown(
-                    '<div class="section-banner">⚠️ Detail Data UnInbound</div>',
+                    render_section_banner("⚠️ Detail Data UnInbound"),
                     unsafe_allow_html=True,
                 )
                 with st.container(border=True):
@@ -1803,7 +1988,9 @@ try:
         if summary_pass == EXEC_PASSWORD:
             with st.spinner("⏳ Memuat Executive Summary & Analytics..."):
                 st.markdown(
-                    '<div class="section-banner">📊 Executive SLA Scorecard &amp; Performance Analytics</div>',
+                    render_section_banner(
+                        "📊 Executive SLA Scorecard &amp; Performance Analytics"
+                    ),
                     unsafe_allow_html=True,
                 )
 
@@ -1945,7 +2132,9 @@ try:
                     else f"Week {int(selected_week_opt)}"
                 )
                 st.markdown(
-                    f'<div class="section-banner">🎯 Lead Time SLA Delivery (% Running in Total vs Target KPI — Periode: {active_wk_label})</div>',
+                    render_section_banner(
+                        f"🎯 Lead Time SLA Delivery (% Running in Total vs Target KPI — Periode: {active_wk_label})"
+                    ),
                     unsafe_allow_html=True,
                 )
 
@@ -2812,7 +3001,9 @@ try:
                                             size=10, color=zona_palette[z_code]
                                         ),
                                         line=dict(
-                                            width=3.0, color=zona_palette[z_code]
+                                            width=3.0,
+                                            color=zona_palette[z_code],
+                                            shape="spline",
                                         ),
                                         marker=dict(
                                             size=7, color=zona_palette[z_code]
@@ -3111,6 +3302,7 @@ try:
                                 x="periode",
                                 y="total_awb",
                                 markers=True,
+                                line_shape="spline",
                                 labels={"periode": "", "total_awb": "Total AWB"},
                             )
                             fig_inbound.update_traces(
@@ -3210,6 +3402,7 @@ try:
                                 y="total_awb",
                                 color="breakdown_grp",
                                 markers=True,
+                                line_shape="spline",
                                 category_orders={
                                     "periode": periods_ordered_chart,
                                     "breakdown_grp": grp_order,
