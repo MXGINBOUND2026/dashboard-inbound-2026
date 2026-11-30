@@ -19,156 +19,457 @@ st.set_page_config(
 )
 
 # =========================================================
-# CSS STYLING (PURE CSS INFOGRAPHIC COMPONENTS - 0 RAM)
+# PALET WARNA TEMA (#1B365D, #005A9C, #60C1E5, #A0E0EF)
+# =========================================================
+PALETTE = {
+    "navy": "#1B365D",
+    "blue": "#005A9C",
+    "cyan": "#60C1E5",
+    "aqua": "#A0E0EF",
+}
+
+
+def detect_dark_mode(theme_choice: str) -> bool:
+    if theme_choice == "Dark":
+        return True
+    if theme_choice == "Light":
+        return False
+    try:
+        ctx = getattr(st, "context", None)
+        thm = getattr(ctx, "theme", None)
+        if thm is not None and getattr(thm, "type", None) == "dark":
+            return True
+    except Exception:
+        pass
+    return False
+
+
+# =========================================================
+# SIDEBAR: NAVIGASI MENU, TEMA & SINKRONISASI
+# =========================================================
+with st.sidebar:
+    st.markdown(
+        f"""
+        <div class="sb-brand-card">
+            <div class="sb-brand-top">
+                <div class="sb-logo-circle">🚚</div>
+                <div>
+                    <div class="sb-brand-title">INBOUND 2026</div>
+                    <div class="sb-brand-sub">JNE Malang • SLA Analytics</div>
+                </div>
+            </div>
+            <div class="color-ribbon">
+                <span style="background:{PALETTE['navy']};"></span>
+                <span style="background:{PALETTE['blue']};"></span>
+                <span style="background:{PALETTE['cyan']};"></span>
+                <span style="background:{PALETTE['aqua']};"></span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown('<div class="sb-section-label">🧭 MENU NAVIGASI</div>', unsafe_allow_html=True)
+    active_menu = st.radio(
+        "Pilih Halaman Dashboard:",
+        options=["📊 Main Dashboard", "🔒 Summary Exec"],
+        index=0,
+        label_visibility="collapsed",
+        key="sidebar_main_menu",
+    )
+
+    st.markdown('<div class="sb-section-label">🌓 MODE TEMA TAMPILAN</div>', unsafe_allow_html=True)
+    theme_mode_choice = st.radio(
+        "Tema Tampilan:",
+        options=["Auto", "Light", "Dark"],
+        index=0,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="ui_theme_mode_selector",
+    )
+
+    st.markdown("---")
+    st.header("⚙️ Sinkronisasi & Akses")
+    if st.button("🔄 Refresh & Tarik Data Terbaru", use_container_width=True):
+        st.cache_resource.clear()
+        st.cache_data.clear()
+        if os.path.exists("data_inbound_2026.parquet"):
+            os.remove("data_inbound_2026.parquet")
+        gc.collect()
+        st.success("Cache dibersihkan! Mengunduh file terbaru...")
+        st.rerun()
+
+    st.markdown("---")
+    st.subheader("🔐 Keamanan Executive")
+    summary_pass = st.text_input(
+        "Password Summary Exec:", type="password", key="summary_pass_input"
+    )
+
+IS_DARK = detect_dark_mode(theme_mode_choice)
+
+# Konfigurasi Token Warna Dinamis Light vs Dark Mode
+if IS_DARK:
+    UI_THEME = {
+        "app_bg": "#081221",
+        "sidebar_bg": "#0D1B31",
+        "card_bg": "linear-gradient(160deg, #132644 0%, #0E1D35 100%)",
+        "card_solid": "#11223D",
+        "card_border": "rgba(96, 193, 229, 0.24)",
+        "card_shadow": "0 14px 30px -6px rgba(0, 0, 0, 0.60), 0 4px 12px -2px rgba(0, 90, 156, 0.28), inset 0 1px 0 rgba(160, 224, 239, 0.16)",
+        "card_shadow_hover": "0 20px 38px -6px rgba(0, 0, 0, 0.72), 0 6px 18px -2px rgba(96, 193, 229, 0.28)",
+        "text_primary": "#F1F7FC",
+        "text_secondary": "#CBD5E1",
+        "text_muted": "#94A3B8",
+        "banner_bg": "linear-gradient(90deg, rgba(27,54,93,0.85) 0%, rgba(0,90,156,0.35) 100%)",
+        "banner_border": PALETTE["cyan"],
+        "track_bg": "#1E3A5F",
+        "grid_color": "rgba(160, 224, 239, 0.12)",
+        "chart_font": "#E2E8F0",
+        "chart_title": "#F8FAFC",
+        "tbl_zero_bg": "#13233C",
+        "tbl_zero_fg": "#64748B",
+        "tbl_parent_bg": "#1B365D",
+        "tbl_sub_bg": "#0F294A",
+        "zona_c_line": PALETTE["aqua"],
+        "trend_line": PALETTE["cyan"],
+        "trend_fill": "rgba(96, 193, 229, 0.22)",
+        "trend_marker": PALETTE["aqua"],
+    }
+else:
+    UI_THEME = {
+        "app_bg": "#EDF3F9",
+        "sidebar_bg": "#FFFFFF",
+        "card_bg": "linear-gradient(180deg, #FFFFFF 0%, #F9FCFF 100%)",
+        "card_solid": "#FFFFFF",
+        "card_border": "rgba(27, 54, 93, 0.10)",
+        "card_shadow": "0 12px 28px -6px rgba(27, 54, 93, 0.12), 0 4px 10px -2px rgba(0, 90, 156, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95)",
+        "card_shadow_hover": "0 18px 36px -6px rgba(27, 54, 93, 0.18), 0 6px 14px -2px rgba(0, 90, 156, 0.11)",
+        "text_primary": "#1B365D",
+        "text_secondary": "#334155",
+        "text_muted": "#64748B",
+        "banner_bg": "linear-gradient(90deg, #FFFFFF 0%, #E6F4FA 100%)",
+        "banner_border": PALETTE["blue"],
+        "track_bg": "#DCE8F5",
+        "grid_color": "rgba(27, 54, 93, 0.08)",
+        "chart_font": "#334155",
+        "chart_title": "#1B365D",
+        "tbl_zero_bg": "#F8FAFC",
+        "tbl_zero_fg": "#94A3B8",
+        "tbl_parent_bg": "#1B365D",
+        "tbl_sub_bg": "#005A9C",
+        "zona_c_line": PALETTE["navy"],
+        "trend_line": PALETTE["blue"],
+        "trend_fill": "rgba(96, 193, 229, 0.26)",
+        "trend_marker": PALETTE["navy"],
+    }
+
+# =========================================================
+# CSS STYLING (MODERN 3D BENTO CARDS - 0 EXTRA RAM)
 # =========================================================
 st.markdown(
-    """<style>
-.hero-header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    border: 1px solid #334155;
-    border-left: 5px solid #38bdf8;
-    border-radius: 12px;
-    padding: 16px 22px;
+    f"""<style>
+/* Canvas & Sidebar Adaptive Background */
+[data-testid="stAppViewContainer"] {{
+    background-color: {UI_THEME['app_bg']} !important;
+    color: {UI_THEME['text_primary']};
+}}
+header[data-testid="stHeader"] {{
+    background: transparent !important;
+}}
+[data-testid="stSidebar"] {{
+    background-color: {UI_THEME['sidebar_bg']} !important;
+    border-right: 1px solid {UI_THEME['card_border']};
+    box-shadow: 4px 0 24px rgba(27, 54, 93, 0.08);
+}}
+[data-testid="stSidebar"] * {{
+    color: {UI_THEME['text_primary']};
+}}
+
+/* Sidebar Brand Card & Menu Pills */
+.sb-brand-card {{
+    background: {UI_THEME['card_bg']};
+    border: 1px solid {UI_THEME['card_border']};
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: {UI_THEME['card_shadow']};
+}}
+.sb-brand-top {{
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 10px;
+}}
+.sb-logo-circle {{
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1B365D 0%, #005A9C 100%);
+    border: 2px solid #60C1E5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(0, 90, 156, 0.30);
+}}
+.sb-brand-title {{
+    font-size: 15px;
+    font-weight: 800;
+    color: {UI_THEME['text_primary']} !important;
+    letter-spacing: 0.3px;
+}}
+.sb-brand-sub {{
+    font-size: 11px;
+    color: {UI_THEME['text_muted']} !important;
+}}
+.color-ribbon {{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    height: 5px;
+    border-radius: 999px;
+    overflow: hidden;
+}}
+.color-ribbon span {{
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}}
+.sb-section-label {{
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: {UI_THEME['text_muted']} !important;
+    margin: 8px 0 4px 2px;
+}}
+
+/* 3D Bento Container for Charts & Blocks */
+div[data-testid="stVerticalBlockBorderWrapper"] {{
+    background: {UI_THEME['card_bg']} !important;
+    border: 1px solid {UI_THEME['card_border']} !important;
+    border-radius: 18px !important;
+    padding: 14px 16px !important;
+    box-shadow: {UI_THEME['card_shadow']} !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 12px;
+}}
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
+    box-shadow: {UI_THEME['card_shadow_hover']} !important;
+}}
+
+/* Hero Header 3D Card */
+.hero-header {{
+    background: {UI_THEME['card_bg']};
+    border: 1px solid {UI_THEME['card_border']};
+    border-left: 6px solid #005A9C;
+    border-radius: 18px;
+    padding: 18px 24px;
     margin-bottom: 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-}
-.hero-title {
-    font-size: 24px;
+    gap: 12px;
+    box-shadow: {UI_THEME['card_shadow']};
+}}
+.hero-left {{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}}
+.hero-emblem {{
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #1B365D 0%, #005A9C 65%, #60C1E5 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px rgba(0, 90, 156, 0.30);
+}}
+.hero-title {{
+    font-size: 23px;
     font-weight: 800;
-    color: #f8fafc;
+    color: {UI_THEME['text_primary']};
     margin: 0;
     letter-spacing: -0.3px;
-}
-.hero-subtitle {
+}}
+.hero-subtitle {{
     font-size: 13px;
-    color: #94a3b8;
+    color: {UI_THEME['text_secondary']};
     margin-top: 2px;
-}
-.update-badge {
-    background-color: rgba(56, 189, 248, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    color: #38bdf8;
-    padding: 6px 12px;
-    border-radius: 20px;
+}}
+.hero-bar {{
+    display: flex;
+    gap: 4px;
+    margin-top: 7px;
+    width: 140px;
+    height: 4px;
+}}
+.hero-bar span {{
+    flex: 1;
+    border-radius: 4px;
+}}
+.update-badge {{
+    background: linear-gradient(135deg, rgba(0, 90, 156, 0.14) 0%, rgba(96, 193, 229, 0.22) 100%);
+    border: 1px solid #60C1E5;
+    color: {UI_THEME['text_primary']};
+    padding: 7px 14px;
+    border-radius: 999px;
     font-size: 12px;
-    font-weight: 600;
-}
-@keyframes marquee {
-    0% { transform: translateX(100%); }
-    100% { transform: translateX(-100%); }
-}
-.marquee-container-tab1 {
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(96, 193, 229, 0.18);
+}}
+
+/* Marquee Ticker Card */
+@keyframes marquee {{
+    0% {{ transform: translateX(100%); }}
+    100% {{ transform: translateX(-100%); }}
+}}
+.marquee-container-tab1 {{
     width: 100%;
     overflow: hidden;
     white-space: nowrap;
-    background: #0f172a;
-    border: 1px solid #1e293b;
-    padding: 8px 0;
-    border-radius: 8px;
+    background: {UI_THEME['card_bg']};
+    border: 1px solid {UI_THEME['card_border']};
+    border-left: 4px solid #60C1E5;
+    padding: 9px 0;
+    border-radius: 14px;
     box-sizing: border-box;
     margin-bottom: 16px;
-}
-.marquee-text-tab1 {
+    box-shadow: {UI_THEME['card_shadow']};
+}}
+.marquee-text-tab1 {{
     display: inline-block;
     padding-left: 35%;
     animation: marquee 45s linear infinite;
-    color: #fbbf24;
-    font-weight: 600;
+    color: {'#A0E0EF' if IS_DARK else '#005A9C'};
+    font-weight: 700;
     font-size: 13px;
-}
-.kpi-card {
-    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-    border: 1px solid #334155;
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-.kpi-top {
+}}
+
+/* 3D Elevated KPI Cards */
+.kpi-card {{
+    background: {UI_THEME['card_bg']};
+    border: 1px solid {UI_THEME['card_border']};
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    box-shadow: {UI_THEME['card_shadow']};
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}}
+.kpi-card:hover {{
+    transform: translateY(-2px);
+    box-shadow: {UI_THEME['card_shadow_hover']};
+}}
+.kpi-top {{
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 6px;
     gap: 6px;
-}
-.kpi-label {
+}}
+.kpi-label {{
     font-size: 11.5px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: #94a3b8;
-}
-.kpi-pill {
+    letter-spacing: 0.45px;
+    color: {UI_THEME['text_muted']};
+}}
+.kpi-pill {{
     font-size: 10px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
     white-space: nowrap;
-}
-.kpi-value {
+}}
+.kpi-value {{
     font-size: 26px;
     font-weight: 800;
-    color: #f8fafc;
+    color: {UI_THEME['text_primary']};
     line-height: 1.15;
     margin: 4px 0 6px 0;
-}
-.kpi-sub {
+}}
+.kpi-sub {{
     font-size: 11.5px;
-    color: #cbd5e1;
-    margin-bottom: 8px;
-}
-.progress-track {
+    color: {UI_THEME['text_secondary']};
+    margin-bottom: 9px;
+}}
+.progress-track {{
     width: 100%;
-    height: 6px;
-    background-color: #334155;
+    height: 7px;
+    background-color: {UI_THEME['track_bg']};
     border-radius: 999px;
     overflow: hidden;
-}
-.progress-fill {
+}}
+.progress-fill {{
     height: 100%;
     border-radius: 999px;
-}
-.section-banner {
-    background-color: #1e293b;
-    border-left: 4px solid #38bdf8;
-    padding: 8px 14px;
-    border-radius: 6px;
+}}
+
+/* Section Banner & Reference Boxes */
+.section-banner {{
+    background: {UI_THEME['banner_bg']};
+    border: 1px solid {UI_THEME['card_border']};
+    border-left: 5px solid {UI_THEME['banner_border']};
+    padding: 10px 16px;
+    border-radius: 14px;
     font-size: 15px;
-    font-weight: 700;
-    color: #f1f5f9;
+    font-weight: 800;
+    color: {UI_THEME['text_primary']};
     margin: 12px 0;
-}
-.sla-legend {
+    box-shadow: {UI_THEME['card_shadow']};
+}}
+.sla-legend {{
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
     font-size: 12px;
-    color: #cbd5e1;
-    background: #0f172a;
-    border: 1px solid #334155;
-    padding: 6px 12px;
-    border-radius: 8px;
-    margin-bottom: 8px;
-}
-.kpi-ref-box {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid #334155;
-    border-left: 4px solid #38bdf8;
-    padding: 8px 14px;
-    border-radius: 8px;
+    color: {UI_THEME['text_secondary']};
+    background: {UI_THEME['card_solid']};
+    border: 1px solid {UI_THEME['card_border']};
+    padding: 7px 14px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(27, 54, 93, 0.06);
+}}
+.kpi-ref-box {{
+    background: {UI_THEME['card_solid']};
+    border: 1px solid {UI_THEME['card_border']};
+    border-left: 5px solid #60C1E5;
+    padding: 10px 14px;
+    border-radius: 12px;
     font-size: 12px;
-    color: #e2e8f0;
-    margin-bottom: 8px;
-}
-.dot-green { display:inline-block; width:10px; height:10px; background:#28a745; border-radius:2px; margin-right:5px; }
-.dot-yellow { display:inline-block; width:10px; height:10px; background:#ffc107; border-radius:2px; margin-right:5px; }
-.dot-red { display:inline-block; width:10px; height:10px; background:#dc3545; border-radius:2px; margin-right:5px; }
-.dot-blue { display:inline-block; width:10px; height:10px; background:#0284c7; border-radius:2px; margin-right:5px; }
-.dot-zero { display:inline-block; width:10px; height:10px; background:#1e293b; border:1px solid #475569; border-radius:2px; margin-right:5px; }
+    color: {UI_THEME['text_secondary']};
+    margin-bottom: 10px;
+    box-shadow: 0 3px 10px rgba(27, 54, 93, 0.06);
+}}
+
+/* Expander 3D Card Styling */
+[data-testid="stExpander"] {{
+    background: {UI_THEME['card_bg']} !important;
+    border: 1px solid {UI_THEME['card_border']} !important;
+    border-radius: 18px !important;
+    box-shadow: {UI_THEME['card_shadow']} !important;
+    overflow: hidden;
+    margin-bottom: 12px;
+}}
+
+/* Buttons Subtle 3D Depth */
+.stButton > button, .stDownloadButton > button {{
+    border-radius: 12px !important;
+    border: 1px solid {UI_THEME['card_border']} !important;
+    box-shadow: 0 4px 10px rgba(27, 54, 93, 0.08) !important;
+    font-weight: 600 !important;
+}}
+
+.dot-green {{ display:inline-block; width:10px; height:10px; background:#28a745; border-radius:3px; margin-right:5px; }}
+.dot-yellow {{ display:inline-block; width:10px; height:10px; background:#ffc107; border-radius:3px; margin-right:5px; }}
+.dot-red {{ display:inline-block; width:10px; height:10px; background:#dc3545; border-radius:3px; margin-right:5px; }}
+.dot-blue {{ display:inline-block; width:10px; height:10px; background:#005A9C; border-radius:3px; margin-right:5px; }}
+.dot-zero {{ display:inline-block; width:10px; height:10px; background:{UI_THEME['tbl_zero_bg']}; border:1px solid #64748B; border-radius:3px; margin-right:5px; }}
 </style>""",
     unsafe_allow_html=True,
 )
@@ -179,15 +480,15 @@ LOCAL_PARQUET_PATH = os.path.join(os.getcwd(), OUTPUT_PARQUET_NAME)
 
 AGING_ORDER = ["H+0", "H+1", "H+2", "H+3", "H+4", "H+5", "H+6", "H+7", ">H+7"]
 AGING_COLOR_MAP = {
-    "H+0": "#28a745",
-    "H+1": "#ffc107",
-    "H+2": "#ffc107",
+    "H+0": "#005A9C",
+    "H+1": "#60C1E5",
+    "H+2": "#A0E0EF",
     "H+3": "#dc3545",
     "H+4": "#dc3545",
     "H+5": "#dc3545",
     "H+6": "#dc3545",
     "H+7": "#dc3545",
-    ">H+7": "#dc3545",
+    ">H+7": "#1B365D",
 }
 
 LT_RUNNING_BUCKETS = [
@@ -212,7 +513,6 @@ H0_BUCKETS = [
 
 # =========================================================
 # KONFIGURASI TARGET KPI TERPUSAT (SESUAI TABEL STANDAR KPI)
-# Hanya Zona A, B, dan C (Tanpa Zona D)
 # =========================================================
 KPI_TARGETS_CONFIG = {
     "REG": {
@@ -331,15 +631,15 @@ def sync_parquet_from_gdrive():
             return False
 
 
-# Helper HTML Infographic Card (Inline zero-indentation HTML)
+# Helper HTML Infographic Card (3D Elevated Bento Style)
 def render_kpi_card(
     title,
     value_str,
     sub_str,
-    accent_color="#38bdf8",
+    accent_color="#005A9C",
     pill_text=None,
     progress_pct=None,
-    value_color="#f8fafc",
+    value_color=None,
     pill_color=None,
 ):
     pct_clamped = (
@@ -347,21 +647,29 @@ def render_kpi_card(
         if progress_pct is not None
         else 0.0
     )
-    p_text_color = pill_color if pill_color else accent_color
+    resolved_val_color = value_color if value_color else UI_THEME["text_primary"]
+    if pill_color:
+        p_text_color = pill_color
+    else:
+        p_text_color = (
+            "#A0E0EF"
+            if IS_DARK and accent_color in ("#1B365D", "#005A9C", "#60C1E5")
+            else accent_color
+        )
     pill_html = (
         f'<span class="kpi-pill" style="background:{accent_color}22; color:{p_text_color}; border:1px solid {accent_color}66;">{pill_text}</span>'
         if pill_text
         else ""
     )
     bar_html = (
-        f'<div class="progress-track"><div class="progress-fill" style="width:{pct_clamped:.1f}%; background:{accent_color};"></div></div>'
+        f'<div class="progress-track"><div class="progress-fill" style="width:{pct_clamped:.1f}%; background:linear-gradient(90deg, {accent_color}, #60C1E5);"></div></div>'
         if progress_pct is not None
         else ""
     )
     return (
-        f'<div class="kpi-card" style="border-top: 3px solid {accent_color};">'
+        f'<div class="kpi-card" style="border-top: 4px solid {accent_color};">'
         f'<div class="kpi-top"><span class="kpi-label">{title}</span>{pill_html}</div>'
-        f'<div class="kpi-value" style="color:{value_color};">{value_str}</div>'
+        f'<div class="kpi-value" style="color:{resolved_val_color};">{value_str}</div>'
         f'<div class="kpi-sub">{sub_str}</div>'
         f"{bar_html}"
         f"</div>"
@@ -371,11 +679,11 @@ def render_kpi_card(
 def get_kpi_status_visual(actual_pct, target_pct):
     diff = actual_pct - target_pct
     if actual_pct >= target_pct:
-        return ("#28a745", f"ON TARGET ({diff:+.2f}%)", "#4ade80")
+        return ("#28a745", f"ON TARGET ({diff:+.2f}%)", "#4ade80" if IS_DARK else "#15803d")
     elif actual_pct >= (target_pct - 5.0):
-        return ("#ffc107", f"WARNING ({diff:+.2f}%)", "#facc15")
+        return ("#ffc107", f"WARNING ({diff:+.2f}%)", "#facc15" if IS_DARK else "#b45309")
     else:
-        return ("#dc3545", f"BELOW ({diff:+.2f}%)", "#f87171")
+        return ("#dc3545", f"BELOW ({diff:+.2f}%)", "#f87171" if IS_DARK else "#b91c1c")
 
 
 # =========================================================
@@ -429,7 +737,10 @@ def get_final_milestone_info(
 
 def evaluate_kpi_cell_style(val_pct, bucket_name, targets_dict, is_parent_row=False):
     if pd.isna(val_pct):
-        return ("#0f172a" if is_parent_row else "#1e293b", "#64748b")
+        return (
+            UI_THEME["tbl_parent_bg"] if is_parent_row else UI_THEME["tbl_zero_bg"],
+            UI_THEME["tbl_zero_fg"],
+        )
 
     final_target = max(targets_dict.values()) if targets_dict else 95.0
     target_indices = [
@@ -473,7 +784,7 @@ def evaluate_kpi_cell_style(val_pct, bucket_name, targets_dict, is_parent_row=Fa
             return ("#7f1d1d" if is_parent_row else "#991b1b", "#fecaca")
     else:
         if val_pct >= final_target:
-            return ("#0369a1" if is_parent_row else "#0284c7", "#ffffff")
+            return ("#1B365D" if is_parent_row else "#005A9C", "#ffffff")
         elif val_pct >= (final_target - 5.0):
             return (
                 "#b45309" if is_parent_row else "#ffc107",
@@ -484,25 +795,8 @@ def evaluate_kpi_cell_style(val_pct, bucket_name, targets_dict, is_parent_row=Fa
 
 
 # =========================================================
-# SIDEBAR CONFIGURATION
+# DOWNLOAD & VALIDASI DATA PARQUET
 # =========================================================
-st.sidebar.header("⚙️ Sinkronisasi & Akses")
-if st.sidebar.button("🔄 Refresh & Tarik Data Terbaru", use_container_width=True):
-    st.cache_resource.clear()
-    st.cache_data.clear()
-    if os.path.exists(LOCAL_PARQUET_PATH):
-        os.remove(LOCAL_PARQUET_PATH)
-    gc.collect()
-    st.success("Cache dibersihkan! Mengunduh file terbaru...")
-    st.rerun()
-
-with st.sidebar:
-    st.markdown("---")
-    st.subheader("🔐 Keamanan Executive")
-    summary_pass = st.text_input(
-        "Password Summary Exec:", type="password", key="summary_pass_input"
-    )
-
 if not os.path.exists(LOCAL_PARQUET_PATH):
     if not sync_parquet_from_gdrive():
         st.error("File database tidak dapat diunduh. Silakan cek koneksi/GDrive.")
@@ -621,8 +915,9 @@ try:
     default_start = default_end - datetime.timedelta(days=30)
 
     with st.sidebar.form("filter_form"):
+        # Default Filter Rentang Tanggal TIDAK TERCENTANG (value=False)
         enable_date_filter = st.checkbox(
-            "📅 Aktifkan Filter Rentang Tanggal", value=True
+            "📅 Aktifkan Filter Rentang Tanggal", value=False
         )
         date_range = (
             st.date_input(
@@ -708,12 +1003,27 @@ try:
         else "Waktu pembaruan tidak tersedia"
     )
 
+    active_page_badge = (
+        "MAIN DASHBOARD" if active_menu == "📊 Main Dashboard" else "EXECUTIVE SUMMARY"
+    )
+
     st.markdown(
         f'<div class="hero-header">'
-        f'<div><div class="hero-title">🚚 Dashboard Inbound 2026</div>'
-        f'<div class="hero-subtitle">Monitoring SLA Runsheet, UnInbound, & Kepatuhan HRS Real-Time</div></div>'
+        f'<div class="hero-left">'
+        f'<div class="hero-emblem">🚚</div>'
+        f'<div>'
+        f'<div class="hero-title">Dashboard Inbound 2026 &bull; <span style="color:#005A9C;">{active_page_badge}</span></div>'
+        f'<div class="hero-subtitle">Monitoring SLA Runsheet, UnInbound, &amp; Kepatuhan HRS Real-Time</div>'
+        f'<div class="hero-bar">'
+        f'<span style="background:{PALETTE["navy"]};"></span>'
+        f'<span style="background:{PALETTE["blue"]};"></span>'
+        f'<span style="background:{PALETTE["cyan"]};"></span>'
+        f'<span style="background:{PALETTE["aqua"]};"></span>'
+        f'</div>'
+        f'</div>'
+        f'</div>'
         f'<div class="update-badge">🕒 Last Update: {formatted_date}</div>'
-        f"</div>",
+        f'</div>',
         unsafe_allow_html=True,
     )
 
@@ -723,12 +1033,10 @@ try:
             "Jalankan ulang `convert_to_parquet.py` lalu klik **🔄 Refresh & Tarik Data Terbaru** di sidebar."
         )
 
-    tab1, tab2 = st.tabs(["📊 Main Dashboard", "🔒 Summary Exec"])
-
     # =========================================================
-    # TAB 1: MAIN DASHBOARD
+    # MENU 1: MAIN DASHBOARD (DIKONTROL DARI SIDEBAR)
     # =========================================================
-    with tab1:
+    if active_menu == "📊 Main Dashboard":
         with st.spinner("⏳ Memuat Main Dashboard..."):
             top_kec_df = run_query(
                 f"""
@@ -809,7 +1117,7 @@ try:
                         "📦 Total Inbound AWB",
                         f"{total_awb:,}",
                         f"Success: <b>{success_rate:.1f}%</b> &nbsp;|&nbsp; Return: <b>{return_rate:.1f}%</b>",
-                        accent_color="#28a745",
+                        accent_color=PALETTE["blue"],
                         pill_text=f"SR {success_rate:.1f}%",
                         progress_pct=success_rate,
                     ),
@@ -821,7 +1129,7 @@ try:
                         "⚠️ UnInbound Backlog",
                         f"{total_uninbound:,}",
                         f"Porsi dari Total AWB: <b>{uninbound_rate:.2f}%</b>",
-                        accent_color="#ffc107" if total_uninbound > 0 else "#28a745",
+                        accent_color=PALETTE["cyan"] if total_uninbound > 0 else "#28a745",
                         pill_text="PENDING INBOUND",
                         progress_pct=min(uninbound_rate * 5, 100),
                     ),
@@ -861,7 +1169,7 @@ try:
                         "🚚 UnRunsheet with PRA",
                         f"{total_unrunsheet_pra:,}",
                         f"Kontribusi: <b>{pra_share:.1f}%</b> dari Total UnRunsheet",
-                        accent_color="#38bdf8",
+                        accent_color=PALETTE["navy"] if not IS_DARK else PALETTE["aqua"],
                         pill_text="PRA STATUS",
                         progress_pct=pra_share,
                     ),
@@ -883,7 +1191,7 @@ try:
                         "⚠️ Audit POD: Success UnHRS (MXG)",
                         f"{total_success_unhrs:,} AWB",
                         "Shipment Success/Return yang belum ter-closing HRS",
-                        accent_color="#ffc107",
+                        accent_color=PALETTE["blue"],
                         pill_text="UNCLOSED HRS",
                     ),
                     unsafe_allow_html=True,
@@ -982,7 +1290,7 @@ try:
 
             if view_choice == "📊 Analisis Infografis UnRunsheet":
                 st.markdown(
-                    '<div class="section-banner">📊 Visualisasi Komposisi Zona & Distribusi Usia SLA (Aging)</div>',
+                    '<div class="section-banner">📊 Visualisasi Komposisi Zona &amp; Distribusi Usia SLA (Aging)</div>',
                     unsafe_allow_html=True,
                 )
                 unrunsheet_status_clause = (
@@ -999,34 +1307,35 @@ try:
                     """
                 )
 
-                st.caption(
-                    "🎯 **Filter Cepat Kategori Aging** (Klik kategori untuk memfilter tabel wilayah & detail di bawah):"
-                )
-                card_cols = st.columns(len(AGING_ORDER) + 1)
-                with card_cols[0]:
-                    if st.button("🔄 All", use_container_width=True):
-                        st.session_state.selected_aging_card = None
-                        st.rerun()
-
-                for idx, ag in enumerate(AGING_ORDER):
-                    with card_cols[idx + 1]:
-                        match_row = (
-                            df_aging[df_aging["aging_group"] == ag]["total_awb"].values
-                            if not df_aging.empty
-                            else [0]
-                        )
-                        vol_ag = int(match_row[0]) if len(match_row) > 0 else 0
-                        is_selected = st.session_state.selected_aging_card == ag
-                        btn_label = (
-                            f"✨ {ag}\n({vol_ag:,})"
-                            if is_selected
-                            else f"{ag}\n({vol_ag:,})"
-                        )
-                        if st.button(
-                            btn_label, key=f"card_ag_{ag}", use_container_width=True
-                        ):
-                            st.session_state.selected_aging_card = ag
+                with st.container(border=True):
+                    st.caption(
+                        "🎯 **Filter Cepat Kategori Aging** (Klik kategori untuk memfilter tabel wilayah & detail di bawah):"
+                    )
+                    card_cols = st.columns(len(AGING_ORDER) + 1)
+                    with card_cols[0]:
+                        if st.button("🔄 All", use_container_width=True):
+                            st.session_state.selected_aging_card = None
                             st.rerun()
+
+                    for idx, ag in enumerate(AGING_ORDER):
+                        with card_cols[idx + 1]:
+                            match_row = (
+                                df_aging[df_aging["aging_group"] == ag]["total_awb"].values
+                                if not df_aging.empty
+                                else [0]
+                            )
+                            vol_ag = int(match_row[0]) if len(match_row) > 0 else 0
+                            is_selected = st.session_state.selected_aging_card == ag
+                            btn_label = (
+                                f"✨ {ag}\n({vol_ag:,})"
+                                if is_selected
+                                else f"{ag}\n({vol_ag:,})"
+                            )
+                            if st.button(
+                                btn_label, key=f"card_ag_{ag}", use_container_width=True
+                            ):
+                                st.session_state.selected_aging_card = ag
+                                st.rerun()
 
                 selected_aging_filter = st.session_state.selected_aging_card
                 if selected_aging_filter:
@@ -1037,160 +1346,172 @@ try:
                 chart_c1, chart_c2 = st.columns([1, 1.55])
 
                 with chart_c1:
-                    df_unrun_zona = run_query(
-                        f"""
-                        SELECT 
-                            UPPER(TRIM(Zona)) AS zona_code,
-                            COUNT(DISTINCT AWB) AS total_awb
-                        FROM v_inbound {where_sql}
-                        AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')
-                        AND UPPER(TRIM(Zona)) IN ('A', 'B', 'C')
-                        GROUP BY 1
-                        """
-                    )
-
-                    zona_map = (
-                        dict(zip(df_unrun_zona["zona_code"], df_unrun_zona["total_awb"]))
-                        if not df_unrun_zona.empty
-                        else {}
-                    )
-                    zona_labels = ["Zona A", "Zona B", "Zona C"]
-                    zona_values = [
-                        int(zona_map.get("A", 0)),
-                        int(zona_map.get("B", 0)),
-                        int(zona_map.get("C", 0)),
-                    ]
-                    total_unrun_zona = sum(zona_values)
-
-                    if total_unrun_zona > 0:
-                        fig_donut = px.pie(
-                            names=zona_labels,
-                            values=zona_values,
-                            hole=0.58,
-                            color=zona_labels,
-                            color_discrete_map={
-                                "Zona A": "#38bdf8",
-                                "Zona B": "#ffc107",
-                                "Zona C": "#dc3545",
-                            },
+                    with st.container(border=True):
+                        df_unrun_zona = run_query(
+                            f"""
+                            SELECT 
+                                UPPER(TRIM(Zona)) AS zona_code,
+                                COUNT(DISTINCT AWB) AS total_awb
+                            FROM v_inbound {where_sql}
+                            AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')
+                            AND UPPER(TRIM(Zona)) IN ('A', 'B', 'C')
+                            GROUP BY 1
+                            """
                         )
-                        fig_donut.update_traces(
-                            sort=False,
-                            textposition="inside",
-                            textinfo="percent",
-                            hovertemplate="<b>%{label}</b><br>UnRunsheet (+PRA): %{value:,} AWB<br>Porsi: %{percent}<extra></extra>",
+
+                        zona_map = (
+                            dict(zip(df_unrun_zona["zona_code"], df_unrun_zona["total_awb"]))
+                            if not df_unrun_zona.empty
+                            else {}
                         )
-                        fig_donut.update_layout(
-                            title=dict(
-                                text="<b>Komposisi UnRunsheet per Zona</b>",
-                                x=0,
-                                font=dict(size=15, color="#f8fafc"),
-                            ),
-                            annotations=[
-                                dict(
-                                    text=f"<b>{total_unrun_zona:,}</b><br><span style='font-size:11px;color:#94a3b8'>Total UnRunsheet</span>",
+                        zona_labels = ["Zona A", "Zona B", "Zona C"]
+                        zona_values = [
+                            int(zona_map.get("A", 0)),
+                            int(zona_map.get("B", 0)),
+                            int(zona_map.get("C", 0)),
+                        ]
+                        total_unrun_zona = sum(zona_values)
+
+                        if total_unrun_zona > 0:
+                            fig_donut = px.pie(
+                                names=zona_labels,
+                                values=zona_values,
+                                hole=0.60,
+                                color=zona_labels,
+                                color_discrete_map={
+                                    "Zona A": PALETTE["blue"],
+                                    "Zona B": PALETTE["cyan"],
+                                    "Zona C": PALETTE["navy"] if not IS_DARK else PALETTE["aqua"],
+                                },
+                            )
+                            fig_donut.update_traces(
+                                sort=False,
+                                textposition="inside",
+                                textinfo="percent",
+                                marker=dict(line=dict(color=UI_THEME["card_solid"], width=2)),
+                                hovertemplate="<b>%{label}</b><br>UnRunsheet (+PRA): %{value:,} AWB<br>Porsi: %{percent}<extra></extra>",
+                            )
+                            fig_donut.update_layout(
+                                title=dict(
+                                    text="<b>Komposisi UnRunsheet per Zona</b>",
+                                    x=0,
+                                    font=dict(size=15, color=UI_THEME["chart_title"]),
+                                ),
+                                annotations=[
+                                    dict(
+                                        text=f"<b>{total_unrun_zona:,}</b><br><span style='font-size:11px;color:{UI_THEME['text_muted']}'>Total UnRunsheet</span>",
+                                        x=0.5,
+                                        y=0.5,
+                                        font_size=16,
+                                        font_color=UI_THEME["chart_title"],
+                                        showarrow=False,
+                                    )
+                                ],
+                                legend=dict(
+                                    orientation="h",
+                                    yanchor="bottom",
+                                    y=-0.22,
+                                    xanchor="center",
                                     x=0.5,
-                                    y=0.5,
-                                    font_size=16,
-                                    font_color="#f8fafc",
-                                    showarrow=False,
-                                )
-                            ],
-                            legend=dict(
-                                orientation="h",
-                                yanchor="bottom",
-                                y=-0.22,
-                                xanchor="center",
-                                x=0.5,
-                                font=dict(size=12, color="#cbd5e1"),
-                            ),
-                            paper_bgcolor="rgba(15, 23, 42, 0.65)",
-                            plot_bgcolor="rgba(0,0,0,0)",
-                            margin=dict(l=12, r=12, t=45, b=45),
-                            height=350,
-                        )
-                        st.plotly_chart(fig_donut, use_container_width=True)
-                    else:
-                        st.info("Tidak ada data UnRunsheet pada Zona A, B, atau C.")
+                                    font=dict(size=12, color=UI_THEME["chart_font"]),
+                                ),
+                                paper_bgcolor="rgba(0,0,0,0)",
+                                plot_bgcolor="rgba(0,0,0,0)",
+                                margin=dict(l=10, r=10, t=42, b=42),
+                                height=345,
+                            )
+                            st.plotly_chart(fig_donut, use_container_width=True)
+                        else:
+                            st.info("Tidak ada data UnRunsheet pada Zona A, B, atau C.")
 
                 with chart_c2:
-                    if not df_aging.empty:
-                        fig_bar = px.bar(
-                            df_aging,
-                            x="aging_group",
-                            y="total_awb",
-                            text="total_awb",
-                            color="aging_group",
-                            color_discrete_map=AGING_COLOR_MAP,
-                            labels={"aging_group": "", "total_awb": "Jumlah AWB"},
-                        )
-                        fig_bar.update_traces(
-                            texttemplate="%{text:,}",
-                            textposition="outside",
-                            textfont=dict(color="#f8fafc", size=12),
-                            cliponaxis=False,
-                        )
-                        fig_bar.update_layout(
-                            title=dict(
-                                text="<b>Distribusi Aging UnRunsheet (SLA Scale)</b>",
-                                x=0,
-                                font=dict(size=15, color="#f8fafc"),
-                            ),
-                            showlegend=False,
-                            xaxis=dict(
-                                categoryorder="array",
-                                categoryarray=AGING_ORDER,
-                                tickfont=dict(color="#cbd5e1"),
-                            ),
-                            yaxis=dict(
-                                showgrid=True,
-                                gridcolor="rgba(148, 163, 184, 0.15)",
-                                tickfont=dict(color="#cbd5e1"),
-                            ),
-                            plot_bgcolor="rgba(15, 23, 42, 0.65)",
-                            paper_bgcolor="rgba(15, 23, 42, 0.65)",
-                            margin=dict(l=15, r=15, t=45, b=20),
-                            height=350,
-                        )
-                        st.plotly_chart(fig_bar, use_container_width=True)
+                    with st.container(border=True):
+                        if not df_aging.empty:
+                            fig_bar = px.bar(
+                                df_aging,
+                                x="aging_group",
+                                y="total_awb",
+                                text="total_awb",
+                                color="aging_group",
+                                color_discrete_map=AGING_COLOR_MAP,
+                                labels={"aging_group": "", "total_awb": "Jumlah AWB"},
+                            )
+                            fig_bar.update_traces(
+                                texttemplate="%{text:,}",
+                                textposition="outside",
+                                textfont=dict(color=UI_THEME["chart_title"], size=12),
+                                cliponaxis=False,
+                            )
+                            fig_bar.update_layout(
+                                title=dict(
+                                    text="<b>Distribusi Aging UnRunsheet (SLA Scale)</b>",
+                                    x=0,
+                                    font=dict(size=15, color=UI_THEME["chart_title"]),
+                                ),
+                                showlegend=False,
+                                xaxis=dict(
+                                    categoryorder="array",
+                                    categoryarray=AGING_ORDER,
+                                    tickfont=dict(color=UI_THEME["chart_font"]),
+                                ),
+                                yaxis=dict(
+                                    showgrid=True,
+                                    gridcolor=UI_THEME["grid_color"],
+                                    tickfont=dict(color=UI_THEME["chart_font"]),
+                                ),
+                                plot_bgcolor="rgba(0,0,0,0)",
+                                paper_bgcolor="rgba(0,0,0,0)",
+                                margin=dict(l=12, r=12, t=42, b=18),
+                                height=345,
+                            )
+                            st.plotly_chart(fig_bar, use_container_width=True)
 
                 if not top_kec_df.empty:
-                    top_kec_sorted = top_kec_df.sort_values("total", ascending=True)
-                    fig_top = px.bar(
-                        top_kec_sorted,
-                        x="total",
-                        y="Kecamatan",
-                        orientation="h",
-                        text="total",
-                        color="total",
-                        color_continuous_scale=["#ffc107", "#dc3545"],
-                    )
-                    fig_top.update_traces(
-                        texttemplate=" %{text:,} AWB",
-                        textposition="outside",
-                        textfont=dict(color="#f8fafc", size=12),
-                        cliponaxis=False,
-                    )
-                    fig_top.update_layout(
-                        title=dict(
-                            text="<b>🔥 Top 5 Kecamatan Dengan Backlog UnRunsheet Tertinggi</b>",
-                            x=0,
-                            font=dict(size=14, color="#f8fafc"),
-                        ),
-                        coloraxis_showscale=False,
-                        xaxis=dict(
-                            showgrid=True,
-                            gridcolor="rgba(148, 163, 184, 0.15)",
-                            title="",
-                            tickfont=dict(color="#cbd5e1"),
-                        ),
-                        yaxis=dict(title="", tickfont=dict(color="#f1f5f9", size=12)),
-                        plot_bgcolor="rgba(15, 23, 42, 0.65)",
-                        paper_bgcolor="rgba(15, 23, 42, 0.65)",
-                        margin=dict(l=15, r=55, t=40, b=15),
-                        height=230,
-                    )
-                    st.plotly_chart(fig_top, use_container_width=True)
+                    with st.container(border=True):
+                        top_kec_sorted = top_kec_df.sort_values("total", ascending=True)
+                        fig_top = px.bar(
+                            top_kec_sorted,
+                            x="total",
+                            y="Kecamatan",
+                            orientation="h",
+                            text="total",
+                            color="total",
+                            color_continuous_scale=[
+                                PALETTE["aqua"],
+                                PALETTE["cyan"],
+                                PALETTE["blue"],
+                                PALETTE["navy"],
+                            ],
+                        )
+                        fig_top.update_traces(
+                            texttemplate=" %{text:,} AWB",
+                            textposition="outside",
+                            textfont=dict(color=UI_THEME["chart_title"], size=12),
+                            cliponaxis=False,
+                        )
+                        fig_top.update_layout(
+                            title=dict(
+                                text="<b>🔥 Top 5 Kecamatan Dengan Backlog UnRunsheet Tertinggi</b>",
+                                x=0,
+                                font=dict(size=14, color=UI_THEME["chart_title"]),
+                            ),
+                            coloraxis_showscale=False,
+                            xaxis=dict(
+                                showgrid=True,
+                                gridcolor=UI_THEME["grid_color"],
+                                title="",
+                                tickfont=dict(color=UI_THEME["chart_font"]),
+                            ),
+                            yaxis=dict(
+                                title="",
+                                tickfont=dict(color=UI_THEME["chart_title"], size=12),
+                            ),
+                            plot_bgcolor="rgba(0,0,0,0)",
+                            paper_bgcolor="rgba(0,0,0,0)",
+                            margin=dict(l=12, r=55, t=40, b=15),
+                            height=235,
+                        )
+                        st.plotly_chart(fig_top, use_container_width=True)
 
                 aging_click_clause = (
                     f"AND aging_group = '{selected_aging_filter}'"
@@ -1288,7 +1609,7 @@ try:
 
                         def highlight_above_h0_matrix(val):
                             return (
-                                "color: #ff4d4d; font-weight: bold;"
+                                "color: #dc2626; font-weight: bold;"
                                 if isinstance(val, (int, float)) and val > 0
                                 else ""
                             )
@@ -1374,7 +1695,7 @@ try:
 
                         def highlight_red_alert(val):
                             return (
-                                "color: #ff4d4d; font-weight: bold;"
+                                "color: #dc2626; font-weight: bold;"
                                 if isinstance(val, (int, float)) and val > 0
                                 else ""
                             )
@@ -1448,40 +1769,41 @@ try:
                     '<div class="section-banner">⚠️ Detail Data UnInbound</div>',
                     unsafe_allow_html=True,
                 )
-                type_col_sql = "Type_Shipment, " if has_new_schema else ""
-                df_uninbound_full = run_query(
-                    f"""
-                    SELECT AWB, {type_col_sql}Cabang, Zona, Kecamatan, RUNSHEET_NO, payment_type, age_days AS "Aging from OM/HVO (Hari)", SERVICE, Status_Shipment, HRS
-                    FROM v_inbound {where_sql} AND Status_Shipment = 'UnInbound'
-                    ORDER BY age_days DESC
-                    """
-                )
-                if not df_uninbound_full.empty:
-                    st.dataframe(
-                        df_uninbound_full.head(200), use_container_width=True
+                with st.container(border=True):
+                    type_col_sql = "Type_Shipment, " if has_new_schema else ""
+                    df_uninbound_full = run_query(
+                        f"""
+                        SELECT AWB, {type_col_sql}Cabang, Zona, Kecamatan, RUNSHEET_NO, payment_type, age_days AS "Aging from OM/HVO (Hari)", SERVICE, Status_Shipment, HRS
+                        FROM v_inbound {where_sql} AND Status_Shipment = 'UnInbound'
+                        ORDER BY age_days DESC
+                        """
                     )
-                    st.caption(
-                        f"ℹ️ Ditampilkan 200 baris teratas di layar. Total data UnInbound: **{len(df_uninbound_full):,} AWB**."
-                    )
-                    st.download_button(
-                        label=f"📥 Download CSV Lengkap UnInbound ({len(df_uninbound_full):,} AWB)",
-                        data=df_uninbound_full.to_csv(index=False).encode("utf-8"),
-                        file_name="UnInbound_Full.csv",
-                        mime="text/csv",
-                    )
-                    del df_uninbound_full
-                    gc.collect()
-                else:
-                    st.success("🎉 Tidak ada backlog UnInbound pada filter saat ini.")
+                    if not df_uninbound_full.empty:
+                        st.dataframe(
+                            df_uninbound_full.head(200), use_container_width=True
+                        )
+                        st.caption(
+                            f"ℹ️ Ditampilkan 200 baris teratas di layar. Total data UnInbound: **{len(df_uninbound_full):,} AWB**."
+                        )
+                        st.download_button(
+                            label=f"📥 Download CSV Lengkap UnInbound ({len(df_uninbound_full):,} AWB)",
+                            data=df_uninbound_full.to_csv(index=False).encode("utf-8"),
+                            file_name="UnInbound_Full.csv",
+                            mime="text/csv",
+                        )
+                        del df_uninbound_full
+                        gc.collect()
+                    else:
+                        st.success("🎉 Tidak ada backlog UnInbound pada filter saat ini.")
 
     # =========================================================
-    # TAB 2: SUMMARY EXEC
+    # MENU 2: SUMMARY EXEC (DIKONTROL DARI SIDEBAR)
     # =========================================================
-    with tab2:
+    else:
         if summary_pass == EXEC_PASSWORD:
             with st.spinner("⏳ Memuat Executive Summary & Analytics..."):
                 st.markdown(
-                    '<div class="section-banner">📊 Executive SLA Scorecard & Performance Analytics</div>',
+                    '<div class="section-banner">📊 Executive SLA Scorecard &amp; Performance Analytics</div>',
                     unsafe_allow_html=True,
                 )
 
@@ -1567,7 +1889,7 @@ try:
 
                     def render_exec_scorecard(title, vol, pct):
                         is_pass = pct >= 95.0
-                        accent = "#28a745" if is_pass else "#dc3545"
+                        accent = PALETTE["blue"] if is_pass else "#dc3545"
                         status_txt = "ON TARGET (≥95%)" if is_pass else "BELOW TARGET"
                         return render_kpi_card(
                             title=title,
@@ -1616,7 +1938,6 @@ try:
 
                 # =========================================================
                 # GRAFIK SLA LEAD TIME (% RUNNING IN TOTAL) + KPI HIGHLIGHTS
-                # TERKONEKSI DENGAN PILIH MINGGU ANALYSIS (WEEK)
                 # =========================================================
                 active_wk_label = (
                     "All Week"
@@ -1633,10 +1954,6 @@ try:
                         "Silakan perbarui file Parquet dengan `convert_to_parquet.py` terbaru untuk menampilkan 3 matriks Lead Time SLA (% Running in Total)."
                     )
                 else:
-                    # ---------------------------------------------------------
-                    # KPI HIGHLIGHT CARDS PER SERVICE (REG vs JTR vs CTC vs YES)
-                    # TERKONEKSI DENGAN FILTER WEEK & ACUAN ZONA (TANPA ZONA D)
-                    # ---------------------------------------------------------
                     col_hl_title, col_hl_zona = st.columns([2.1, 1.3])
                     with col_hl_title:
                         st.markdown(
@@ -1685,39 +2002,33 @@ try:
 
                     hl_query = f"""
                         SELECT
-                            -- REG Non COD
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} AND payment_type = 'Non COD' THEN AWB END) AS reg_ncod_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h0_in_sql}) THEN AWB END) AS reg_ncod_h0,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h1_in_sql}) THEN AWB END) AS reg_ncod_h1,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h2_in_sql}) THEN AWB END) AS reg_ncod_h2,
 
-                            -- REG COD
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} AND payment_type = 'COD' THEN AWB END) AS reg_cod_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h1_in_sql}) THEN AWB END) AS reg_cod_h1,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h2_in_sql}) THEN AWB END) AS reg_cod_h2,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h3_in_sql}) THEN AWB END) AS reg_cod_h3,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h4_in_sql}) THEN AWB END) AS reg_cod_h4,
 
-                            -- JTR (JTR & TRC) Non COD
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {jtr_cond} AND payment_type = 'Non COD' THEN AWB END) AS jtr_ncod_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h0_in_sql}) THEN AWB END) AS jtr_ncod_h0,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h1_in_sql}) THEN AWB END) AS jtr_ncod_h1,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h2_in_sql}) THEN AWB END) AS jtr_ncod_h2,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h3_in_sql}) THEN AWB END) AS jtr_ncod_h3,
 
-                            -- JTR (JTR & TRC) COD
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {jtr_cond} AND payment_type = 'COD' THEN AWB END) AS jtr_cod_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h1_in_sql}) THEN AWB END) AS jtr_cod_h1,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h2_in_sql}) THEN AWB END) AS jtr_cod_h2,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h3_in_sql}) THEN AWB END) AS jtr_cod_h3,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {jtr_cond} AND payment_type = 'COD' AND lt_inbound_bucket IN ({h4_in_sql}) THEN AWB END) AS jtr_cod_h4,
 
-                            -- CTC (Entry -> Delivered)
                             COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {ctc_cond} THEN AWB END) AS ctc_tot,
                             COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {succ_cond} AND {ctc_cond} AND lt_entry_bucket IN ({h0_in_sql}) THEN AWB END) AS ctc_h0,
                             COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {succ_cond} AND {ctc_cond} AND lt_entry_bucket IN ({h1_in_sql}) THEN AWB END) AS ctc_h1,
 
-                            -- YES (Entry -> Delivered)
                             COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_cond} THEN AWB END) AS yes_tot,
                             COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {succ_cond} AND {yes_cond} AND lt_entry_bucket IN ({h0_in_sql}) THEN AWB END) AS yes_h0,
                             COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {succ_cond} AND {yes_cond} AND lt_entry_bucket IN ({h1_in_sql}) THEN AWB END) AS yes_h1
@@ -1758,7 +2069,7 @@ try:
                             jtr_ncod_m2 = ("H+2", calc_pct("jtr_ncod_h2", "jtr_ncod_tot"), 98.0)
                             jtr_cod_m1 = ("H+2", calc_pct("jtr_cod_h2", "jtr_cod_tot"), 90.0)
                             jtr_cod_m2 = ("H+4", calc_pct("jtr_cod_h4", "jtr_cod_tot"), 95.0)
-                        else:  # Zona C
+                        else:
                             reg_ncod_m1 = ("H+1", calc_pct("reg_ncod_h1", "reg_ncod_tot"), 95.0)
                             reg_ncod_m2 = ("H+2", calc_pct("reg_ncod_h2", "reg_ncod_tot"), 98.0)
                             reg_cod_m1 = ("H+2", calc_pct("reg_cod_h2", "reg_cod_tot"), 90.0)
@@ -1795,7 +2106,6 @@ try:
                                 value_color=val_c,
                             )
 
-                        # Baris 1: KPI Highlight Service REG
                         r1_c1, r1_c2, r1_c3, r1_c4 = st.columns(4)
                         r1_c1.markdown(
                             build_hl_card_html(
@@ -1822,7 +2132,6 @@ try:
                             unsafe_allow_html=True,
                         )
 
-                        # Baris 2: KPI Highlight Service JTR (JTR & TRC)
                         r2_c1, r2_c2, r2_c3, r2_c4 = st.columns(4)
                         r2_c1.markdown(
                             build_hl_card_html(
@@ -1849,7 +2158,6 @@ try:
                             unsafe_allow_html=True,
                         )
 
-                        # Baris 3: KPI Highlight CTC (Intracity) & YES
                         r3_c1, r3_c2, r3_c3, r3_c4 = st.columns(4)
                         r3_c1.markdown(
                             build_hl_card_html(
@@ -1878,11 +2186,6 @@ try:
 
                     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
-                    # ---------------------------------------------------------
-                    # FUNGSI MATRIX & PROGRESS SUCCESS RATE LINE CHART
-                    # DEFAULT 3 PERIODE TERAKHIR & BISA DIKOSONGKAN (ALL)
-                    # BERLAKU UNTUK INBOUND (REG/JTR), CTC, DAN YES
-                    # ---------------------------------------------------------
                     def render_running_total_sla_block(
                         block_key,
                         section_title,
@@ -1893,7 +2196,6 @@ try:
                         default_expanded=True,
                     ):
                         with st.expander(section_title, expanded=default_expanded):
-                            # Baris Kontrol 1: Parameter Periode + Multi-Select Periode Dinamis (Default 3 Terakhir, Bisa Dikosongkan = All)
                             col_p1, col_p2 = st.columns([1.3, 1.7])
                             with col_p1:
                                 period_granularity = st.radio(
@@ -1904,7 +2206,6 @@ try:
                                     key=f"gran_{block_key}",
                                 )
 
-                            # Baris Kontrol 2: Level Drilldown Zona & Kecamatan (+ Type Kiriman & Service untuk INBOUND)
                             if mode == "INBOUND":
                                 col_d1, col_d2, col_d3 = st.columns([1.45, 0.95, 1.1])
                                 with col_d1:
@@ -2103,7 +2404,7 @@ try:
                                 return
 
                             denom_note = (
-                                "<br><span style='color:#38bdf8;'>📐 <b>Rumus:</b> (Akumulasi AWB <code>SUCCESS DELIVERY</code> s/d H+ terkait) &divide; "
+                                f"<br><span style='color:{PALETTE['blue'] if not IS_DARK else PALETTE['cyan']};'>📐 <b>Rumus:</b> (Akumulasi AWB <code>SUCCESS DELIVERY</code> s/d H+ terkait) &divide; "
                                 "(Total AWB <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
                             )
                             if mode == "INBOUND":
@@ -2337,17 +2638,21 @@ try:
                                             else r_data["Label"]
                                         )
                                         if is_grand_total:
-                                            col_fill_list.append("#0f172a")
-                                            col_font_list.append("#38bdf8")
+                                            col_fill_list.append(PALETTE["navy"])
+                                            col_font_list.append(PALETTE["aqua"])
                                         elif r_lvl == 0:
-                                            col_fill_list.append("#1e3a5f")
-                                            col_font_list.append("#f8fafc")
+                                            col_fill_list.append(PALETTE["blue"])
+                                            col_font_list.append("#FFFFFF")
                                         elif r_lvl == 1 and has_kec_level:
-                                            col_fill_list.append("#172554")
-                                            col_font_list.append("#93c5fd")
+                                            col_fill_list.append(
+                                                "#0F294A" if IS_DARK else "#E0F2FE"
+                                            )
+                                            col_font_list.append(
+                                                PALETTE["aqua"] if IS_DARK else PALETTE["navy"]
+                                            )
                                         else:
-                                            col_fill_list.append("#1e293b")
-                                            col_font_list.append("#e2e8f0")
+                                            col_fill_list.append(UI_THEME["tbl_zero_bg"])
+                                            col_font_list.append(UI_THEME["chart_font"])
                                     elif col_name == vol_col_header:
                                         vol_str = f"{int(r_data['VolAWB']):,}"
                                         col_txt_list.append(
@@ -2356,14 +2661,21 @@ try:
                                             else vol_str
                                         )
                                         if is_grand_total:
-                                            col_fill_list.append("#0f172a")
+                                            col_fill_list.append(PALETTE["navy"])
+                                            col_font_list.append("#FFFFFF")
                                         elif r_lvl == 0:
-                                            col_fill_list.append("#1e3a5f")
+                                            col_fill_list.append(PALETTE["blue"])
+                                            col_font_list.append("#FFFFFF")
                                         elif r_lvl == 1 and has_kec_level:
-                                            col_fill_list.append("#172554")
+                                            col_fill_list.append(
+                                                "#0F294A" if IS_DARK else "#E0F2FE"
+                                            )
+                                            col_font_list.append(
+                                                PALETTE["aqua"] if IS_DARK else PALETTE["navy"]
+                                            )
                                         else:
-                                            col_fill_list.append("#1e293b")
-                                        col_font_list.append("#cbd5e1")
+                                            col_fill_list.append(UI_THEME["tbl_zero_bg"])
+                                            col_font_list.append(UI_THEME["chart_font"])
                                     else:
                                         val_num = float(r_data[col_name])
                                         pct_str = f"{val_num:.2f}%"
@@ -2388,69 +2700,66 @@ try:
                                 cell_fills.append(col_fill_list)
                                 cell_fonts.append(col_font_list)
 
-                            first_col_w = 1.75 if has_kec_level else 1.45
-                            col_widths = (
-                                [first_col_w, 0.90]
-                                + [1.05, 1.05, 1.05]
-                                + [0.72] * 8
-                                + [0.80]
-                            )
-                            fig_lt_table = go.Figure(
-                                data=[
-                                    go.Table(
-                                        columnwidth=col_widths,
-                                        header=dict(
-                                            values=[
-                                                f"<b>{h}</b>" for h in table_headers
-                                            ],
-                                            fill_color="#0f172a",
-                                            line_color="#334155",
-                                            align=[
-                                                "left"
-                                                if h == first_col_header
-                                                else "center"
-                                                for h in table_headers
-                                            ],
-                                            font=dict(color="#f8fafc", size=11),
-                                            height=38,
-                                        ),
-                                        cells=dict(
-                                            values=cell_texts,
-                                            fill_color=cell_fills,
-                                            line_color="#334155",
-                                            align=[
-                                                "left"
-                                                if h == first_col_header
-                                                else "center"
-                                                for h in table_headers
-                                            ],
-                                            font=dict(color=cell_fonts, size=11),
-                                            height=28,
-                                        ),
-                                    )
-                                ]
-                            )
-                            max_tbl_h = 820 if has_kec_level else 620
-                            fig_lt_table.update_layout(
-                                margin=dict(l=2, r=2, t=8, b=8),
-                                paper_bgcolor="rgba(0,0,0,0)",
-                                plot_bgcolor="rgba(0,0,0,0)",
-                                height=min(
-                                    max_tbl_h,
-                                    max(250, (len(df_matrix_disp) + 1) * 30 + 35),
-                                ),
-                            )
-                            st.plotly_chart(fig_lt_table, use_container_width=True)
+                            with st.container(border=True):
+                                first_col_w = 1.75 if has_kec_level else 1.45
+                                col_widths = (
+                                    [first_col_w, 0.90]
+                                    + [1.05, 1.05, 1.05]
+                                    + [0.72] * 8
+                                    + [0.80]
+                                )
+                                fig_lt_table = go.Figure(
+                                    data=[
+                                        go.Table(
+                                            columnwidth=col_widths,
+                                            header=dict(
+                                                values=[
+                                                    f"<b>{h}</b>" for h in table_headers
+                                                ],
+                                                fill_color=PALETTE["navy"],
+                                                line_color=PALETTE["cyan"],
+                                                align=[
+                                                    "left"
+                                                    if h == first_col_header
+                                                    else "center"
+                                                    for h in table_headers
+                                                ],
+                                                font=dict(color="#FFFFFF", size=11),
+                                                height=38,
+                                            ),
+                                            cells=dict(
+                                                values=cell_texts,
+                                                fill_color=cell_fills,
+                                                line_color="#334155" if IS_DARK else "#CBD5E1",
+                                                align=[
+                                                    "left"
+                                                    if h == first_col_header
+                                                    else "center"
+                                                    for h in table_headers
+                                                ],
+                                                font=dict(color=cell_fonts, size=11),
+                                                height=28,
+                                            ),
+                                        )
+                                    ]
+                                )
+                                max_tbl_h = 820 if has_kec_level else 620
+                                fig_lt_table.update_layout(
+                                    margin=dict(l=2, r=2, t=6, b=6),
+                                    paper_bgcolor="rgba(0,0,0,0)",
+                                    plot_bgcolor="rgba(0,0,0,0)",
+                                    height=min(
+                                        max_tbl_h,
+                                        max(250, (len(df_matrix_disp) + 1) * 30 + 35),
+                                    ),
+                                )
+                                st.plotly_chart(fig_lt_table, use_container_width=True)
 
-                            # ---------------------------------------------------------
-                            # GRAFIK GARIS: PROGRESS SUCCESS RATE (SESUAI PERIODE DIPILIH)
-                            # LEGEND SESUAI CAPAIAN TARGET MASING-MASING ZONA
-                            # ---------------------------------------------------------
                             ordered_periods_chart = periods_df["periode"].tolist()
                             zona_palette = {
-                                "A": "#38bdf8",
-                                "B": "#28a745",
-                                "C": "#ffc107",
+                                "A": PALETTE["blue"],
+                                "B": PALETTE["cyan"],
+                                "C": UI_THEME["zona_c_line"],
                             }
                             fig_curve = go.Figure()
                             target_line_vals = set()
@@ -2503,7 +2812,7 @@ try:
                                             size=10, color=zona_palette[z_code]
                                         ),
                                         line=dict(
-                                            width=2.8, color=zona_palette[z_code]
+                                            width=3.0, color=zona_palette[z_code]
                                         ),
                                         marker=dict(
                                             size=7, color=zona_palette[z_code]
@@ -2520,70 +2829,72 @@ try:
                                 )
 
                             if has_any_series:
-                                for idx_t, t_val in enumerate(sorted(target_line_vals)):
-                                    fig_curve.add_hline(
-                                        y=t_val,
-                                        line_dash="dash" if idx_t == 0 else "dot",
-                                        line_color="#ffc107"
-                                        if idx_t == 0
-                                        else "#28a745",
-                                        annotation_text=f"Target KPI: {t_val:.0f}%",
-                                        annotation_font_color="#ffc107"
-                                        if idx_t == 0
-                                        else "#28a745",
-                                    )
+                                with st.container(border=True):
+                                    for idx_t, t_val in enumerate(sorted(target_line_vals)):
+                                        fig_curve.add_hline(
+                                            y=t_val,
+                                            line_dash="dash" if idx_t == 0 else "dot",
+                                            line_color="#f59e0b"
+                                            if idx_t == 0
+                                            else "#28a745",
+                                            annotation_text=f"Target KPI: {t_val:.0f}%",
+                                            annotation_font_color="#f59e0b"
+                                            if idx_t == 0
+                                            else "#28a745",
+                                        )
 
-                                enable_h_scroll = len(ordered_periods_chart) > 10
-                                xaxis_cfg = dict(
-                                    categoryorder="array",
-                                    categoryarray=ordered_periods_chart,
-                                    tickfont=dict(color="#cbd5e1", size=11),
-                                    showgrid=False,
-                                )
-                                if enable_h_scroll:
-                                    xaxis_cfg["range"] = [
-                                        len(ordered_periods_chart) - 10,
-                                        len(ordered_periods_chart) - 0.5,
-                                    ]
-                                    xaxis_cfg["rangeslider"] = dict(
-                                        visible=True,
-                                        thickness=0.06,
-                                        bgcolor="rgba(30, 41, 59, 0.8)",
+                                    enable_h_scroll = len(ordered_periods_chart) > 10
+                                    xaxis_cfg = dict(
+                                        categoryorder="array",
+                                        categoryarray=ordered_periods_chart,
+                                        tickfont=dict(color=UI_THEME["chart_font"], size=11),
+                                        showgrid=False,
                                     )
+                                    if enable_h_scroll:
+                                        xaxis_cfg["range"] = [
+                                            len(ordered_periods_chart) - 10,
+                                            len(ordered_periods_chart) - 0.5,
+                                        ]
+                                        xaxis_cfg["rangeslider"] = dict(
+                                            visible=True,
+                                            thickness=0.06,
+                                            bgcolor="rgba(96, 193, 229, 0.15)",
+                                        )
 
-                                fig_curve.update_layout(
-                                    title=dict(
-                                        text="<b>📈 Progress Success Rate</b>",
-                                        x=0,
-                                        font=dict(size=15, color="#f8fafc"),
-                                    ),
-                                    xaxis=xaxis_cfg,
-                                    yaxis=dict(
-                                        title="% Progress Success Rate",
-                                        range=[0, 107],
-                                        showgrid=True,
-                                        gridcolor="rgba(148, 163, 184, 0.15)",
-                                        tickfont=dict(color="#cbd5e1"),
-                                    ),
-                                    legend=dict(
-                                        orientation="h",
-                                        yanchor="bottom",
-                                        y=1.02,
-                                        xanchor="right",
-                                        x=1,
-                                        font=dict(color="#f8fafc", size=11),
-                                    ),
-                                    plot_bgcolor="rgba(15, 23, 42, 0.7)",
-                                    paper_bgcolor="rgba(15, 23, 42, 0.7)",
-                                    margin=dict(
-                                        l=15,
-                                        r=15,
-                                        t=55,
-                                        b=35 if enable_h_scroll else 20,
-                                    ),
-                                    height=360 if enable_h_scroll else 330,
-                                )
-                                st.plotly_chart(fig_curve, use_container_width=True)
+                                    fig_curve.update_layout(
+                                        title=dict(
+                                            text="<b>📈 Progress Success Rate</b>",
+                                            x=0,
+                                            font=dict(size=15, color=UI_THEME["chart_title"]),
+                                        ),
+                                        xaxis=xaxis_cfg,
+                                        yaxis=dict(
+                                            title="% Progress Success Rate",
+                                            range=[0, 107],
+                                            showgrid=True,
+                                            gridcolor=UI_THEME["grid_color"],
+                                            tickfont=dict(color=UI_THEME["chart_font"]),
+                                            title_font=dict(color=UI_THEME["chart_font"]),
+                                        ),
+                                        legend=dict(
+                                            orientation="h",
+                                            yanchor="bottom",
+                                            y=1.02,
+                                            xanchor="right",
+                                            x=1,
+                                            font=dict(color=UI_THEME["chart_title"], size=11),
+                                        ),
+                                        plot_bgcolor="rgba(0,0,0,0)",
+                                        paper_bgcolor="rgba(0,0,0,0)",
+                                        margin=dict(
+                                            l=15,
+                                            r=15,
+                                            t=55,
+                                            b=35 if enable_h_scroll else 20,
+                                        ),
+                                        height=360 if enable_h_scroll else 330,
+                                    )
+                                    st.plotly_chart(fig_curve, use_container_width=True)
 
                             export_df = df_matrix_disp.drop(
                                 columns=["ZonaRef", "RowLevel"]
@@ -2601,7 +2912,6 @@ try:
                                 key=f"dl_{block_key}",
                             )
 
-                    # 1. Grafik Utama: Latest Inbound -> TGL_UPDATE_STATUS_POD (REG vs JTR/TRC)
                     render_running_total_sla_block(
                         block_key="inbound_delivered",
                         section_title="📊 1. SLA Lead Time: Latest Inbound - Delivered (REG vs JTR/TRC | Pembagi: Inbound TRANSACTION)",
@@ -2612,7 +2922,6 @@ try:
                         default_expanded=True,
                     )
 
-                    # 2. Grafik Khusus CTC (Intracity): TGL_ENTRY -> TGL_UPDATE_STATUS_POD
                     render_running_total_sla_block(
                         block_key="ctc_entry_delivered",
                         section_title="📊 2. SLA Lead Time CTC (Intracity): TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
@@ -2623,7 +2932,6 @@ try:
                         default_expanded=True,
                     )
 
-                    # 3. Grafik Khusus YES: TGL_ENTRY -> TGL_UPDATE_STATUS_POD
                     render_running_total_sla_block(
                         block_key="yes_entry_delivered",
                         section_title="📊 3. SLA Lead Time YES: TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
@@ -2668,7 +2976,6 @@ try:
                             key="trend_period_selector_radio",
                         )
 
-                # Baris Kontrol Breakdown & Filter Cepat (Service & COD / Non-COD)
                 col_bd_mode, col_bd_svc, col_bd_pay = st.columns([1.55, 1.35, 1.0])
                 breakdown_options = [
                     "Total (All)",
@@ -2797,42 +3104,43 @@ try:
                     )
 
                     if not df_inbound_trend.empty:
-                        avg_vol = df_inbound_trend["total_awb"].mean()
-                        fig_inbound = px.area(
-                            df_inbound_trend,
-                            x="periode",
-                            y="total_awb",
-                            markers=True,
-                            labels={"periode": "", "total_awb": "Total AWB"},
-                        )
-                        fig_inbound.update_traces(
-                            line=dict(color="#38bdf8", width=3),
-                            fillcolor="rgba(56, 189, 248, 0.18)",
-                            marker=dict(
-                                size=6,
-                                color="#f8fafc",
-                                line=dict(width=2, color="#38bdf8"),
-                            ),
-                        )
-                        fig_inbound.add_hline(
-                            y=avg_vol,
-                            line_dash="dash",
-                            line_color="#ffc107",
-                            annotation_text=f"Rata-rata: {avg_vol:,.0f} AWB",
-                            annotation_font_color="#ffc107",
-                        )
-                        fig_inbound.update_layout(
-                            plot_bgcolor="rgba(15, 23, 42, 0.7)",
-                            paper_bgcolor="rgba(15, 23, 42, 0.7)",
-                            font=dict(color="#cbd5e1"),
-                            xaxis=dict(showgrid=False),
-                            yaxis=dict(
-                                showgrid=True, gridcolor="rgba(148, 163, 184, 0.15)"
-                            ),
-                            margin=dict(l=15, r=15, t=25, b=15),
-                            height=340,
-                        )
-                        st.plotly_chart(fig_inbound, use_container_width=True)
+                        with st.container(border=True):
+                            avg_vol = df_inbound_trend["total_awb"].mean()
+                            fig_inbound = px.area(
+                                df_inbound_trend,
+                                x="periode",
+                                y="total_awb",
+                                markers=True,
+                                labels={"periode": "", "total_awb": "Total AWB"},
+                            )
+                            fig_inbound.update_traces(
+                                line=dict(color=UI_THEME["trend_line"], width=3),
+                                fillcolor=UI_THEME["trend_fill"],
+                                marker=dict(
+                                    size=6,
+                                    color=UI_THEME["card_solid"],
+                                    line=dict(width=2, color=UI_THEME["trend_marker"]),
+                                ),
+                            )
+                            fig_inbound.add_hline(
+                                y=avg_vol,
+                                line_dash="dash",
+                                line_color="#f59e0b",
+                                annotation_text=f"Rata-rata: {avg_vol:,.0f} AWB",
+                                annotation_font_color="#f59e0b",
+                            )
+                            fig_inbound.update_layout(
+                                plot_bgcolor="rgba(0,0,0,0)",
+                                paper_bgcolor="rgba(0,0,0,0)",
+                                font=dict(color=UI_THEME["chart_font"]),
+                                xaxis=dict(showgrid=False),
+                                yaxis=dict(
+                                    showgrid=True, gridcolor=UI_THEME["grid_color"]
+                                ),
+                                margin=dict(l=15, r=15, t=25, b=15),
+                                height=340,
+                            )
+                            st.plotly_chart(fig_inbound, use_container_width=True)
                     else:
                         st.info("Tidak ada data tren inbound pada periode yang dipilih.")
 
@@ -2862,84 +3170,85 @@ try:
                     )
 
                     if not df_inbound_bd.empty:
-                        periods_ordered_chart = (
-                            df_inbound_bd[["periode", "sort_key"]]
-                            .drop_duplicates()
-                            .sort_values("sort_key")["periode"]
-                            .tolist()
-                        )
-                        grp_order = (
-                            df_inbound_bd.groupby("breakdown_grp")["total_awb"]
-                            .sum()
-                            .sort_values(ascending=False)
-                            .index.tolist()
-                        )
+                        with st.container(border=True):
+                            periods_ordered_chart = (
+                                df_inbound_bd[["periode", "sort_key"]]
+                                .drop_duplicates()
+                                .sort_values("sort_key")["periode"]
+                                .tolist()
+                            )
+                            grp_order = (
+                                df_inbound_bd.groupby("breakdown_grp")["total_awb"]
+                                .sum()
+                                .sort_values(ascending=False)
+                                .index.tolist()
+                            )
 
-                        bd_color_map = {
-                            "REG": "#38bdf8",
-                            "JTR": "#a855f7",
-                            "CTC": "#22c55e",
-                            "YES": "#f59e0b",
-                            "OTHER": "#94a3b8",
-                            "Non COD": "#38bdf8",
-                            "COD": "#f97316",
-                            "REG - Non COD": "#38bdf8",
-                            "REG - COD": "#f97316",
-                            "JTR - Non COD": "#a855f7",
-                            "JTR - COD": "#ec4899",
-                            "CTC - Non COD": "#22c55e",
-                            "CTC - COD": "#14b8a6",
-                            "YES - Non COD": "#eab308",
-                            "YES - COD": "#ef4444",
-                            "OTHER - Non COD": "#94a3b8",
-                            "OTHER - COD": "#64748b",
-                        }
+                            bd_color_map = {
+                                "REG": PALETTE["blue"],
+                                "JTR": PALETTE["cyan"],
+                                "CTC": PALETTE["navy"] if not IS_DARK else PALETTE["aqua"],
+                                "YES": "#f59e0b",
+                                "OTHER": "#94a3b8",
+                                "Non COD": PALETTE["blue"],
+                                "COD": PALETTE["cyan"],
+                                "REG - Non COD": PALETTE["blue"],
+                                "REG - COD": PALETTE["cyan"],
+                                "JTR - Non COD": PALETTE["navy"] if not IS_DARK else PALETTE["aqua"],
+                                "JTR - COD": "#ec4899",
+                                "CTC - Non COD": "#22c55e",
+                                "CTC - COD": "#14b8a6",
+                                "YES - Non COD": "#eab308",
+                                "YES - COD": "#ef4444",
+                                "OTHER - Non COD": "#94a3b8",
+                                "OTHER - COD": "#64748b",
+                            }
 
-                        fig_inbound_bd = px.line(
-                            df_inbound_bd,
-                            x="periode",
-                            y="total_awb",
-                            color="breakdown_grp",
-                            markers=True,
-                            category_orders={
-                                "periode": periods_ordered_chart,
-                                "breakdown_grp": grp_order,
-                            },
-                            color_discrete_map=bd_color_map,
-                            labels={
-                                "periode": "",
-                                "total_awb": "Total AWB",
-                                "breakdown_grp": "Breakdown",
-                            },
-                        )
-                        fig_inbound_bd.update_traces(
-                            line=dict(width=2.6),
-                            marker=dict(size=6),
-                            hovertemplate="<b>%{fullData.name}</b><br>Periode: %{x}<br>Volume: <b>%{y:,} AWB</b><extra></extra>",
-                        )
-                        fig_inbound_bd.update_layout(
-                            plot_bgcolor="rgba(15, 23, 42, 0.7)",
-                            paper_bgcolor="rgba(15, 23, 42, 0.7)",
-                            font=dict(color="#cbd5e1"),
-                            hovermode="x unified",
-                            xaxis=dict(showgrid=False),
-                            yaxis=dict(
-                                showgrid=True,
-                                gridcolor="rgba(148, 163, 184, 0.15)",
-                            ),
-                            legend=dict(
-                                orientation="h",
-                                yanchor="bottom",
-                                y=1.02,
-                                xanchor="right",
-                                x=1,
-                                title=dict(text=""),
-                                font=dict(color="#f8fafc", size=11),
-                            ),
-                            margin=dict(l=15, r=15, t=42, b=15),
-                            height=360,
-                        )
-                        st.plotly_chart(fig_inbound_bd, use_container_width=True)
+                            fig_inbound_bd = px.line(
+                                df_inbound_bd,
+                                x="periode",
+                                y="total_awb",
+                                color="breakdown_grp",
+                                markers=True,
+                                category_orders={
+                                    "periode": periods_ordered_chart,
+                                    "breakdown_grp": grp_order,
+                                },
+                                color_discrete_map=bd_color_map,
+                                labels={
+                                    "periode": "",
+                                    "total_awb": "Total AWB",
+                                    "breakdown_grp": "Breakdown",
+                                },
+                            )
+                            fig_inbound_bd.update_traces(
+                                line=dict(width=2.8),
+                                marker=dict(size=6),
+                                hovertemplate="<b>%{fullData.name}</b><br>Periode: %{x}<br>Volume: <b>%{y:,} AWB</b><extra></extra>",
+                            )
+                            fig_inbound_bd.update_layout(
+                                plot_bgcolor="rgba(0,0,0,0)",
+                                paper_bgcolor="rgba(0,0,0,0)",
+                                font=dict(color=UI_THEME["chart_font"]),
+                                hovermode="x unified",
+                                xaxis=dict(showgrid=False),
+                                yaxis=dict(
+                                    showgrid=True,
+                                    gridcolor=UI_THEME["grid_color"],
+                                ),
+                                legend=dict(
+                                    orientation="h",
+                                    yanchor="bottom",
+                                    y=1.02,
+                                    xanchor="right",
+                                    x=1,
+                                    title=dict(text=""),
+                                    font=dict(color=UI_THEME["chart_title"], size=11),
+                                ),
+                                margin=dict(l=15, r=15, t=42, b=15),
+                                height=360,
+                            )
+                            st.plotly_chart(fig_inbound_bd, use_container_width=True)
                     else:
                         st.info("Tidak ada data tren inbound pada kombinasi filter yang dipilih.")
 
@@ -2982,133 +3291,134 @@ try:
                 )
 
                 if not df_pivot_raw.empty:
-                    if trend_view_mode == "Harian (Daily)":
-                        df_pivot_raw["periode"] = pd.to_datetime(
-                            df_pivot_raw["period_raw"]
-                        ).dt.strftime("%d %b %Y")
-                    elif trend_view_mode == "Mingguan (Weekly)":
-                        df_pivot_raw["periode"] = "Week " + df_pivot_raw[
-                            "period_raw"
-                        ].astype(int).astype(str)
-                    else:
-                        df_pivot_raw["periode"] = (
-                            pd.to_datetime(
-                                df_pivot_raw["period_raw"].astype(str) + "-01",
-                                errors="coerce",
-                            )
-                            .dt.strftime("%b %Y")
-                            .fillna(df_pivot_raw["period_raw"])
-                        )
-
-                    main_cabangs = [
-                        "Malang",
-                        "Blitar",
-                        "Batu",
-                        "Kepanjen",
-                        "Turen",
-                        "Bululawang",
-                    ]
-                    svc_sort_order = ["REG", "JTR", "CTC", "YES", "OTHER"]
-                    pay_sort_order = ["Non COD", "COD"]
-                    periods_ordered = df_pivot_raw["periode"].unique().tolist()
-
-                    def append_period_metrics(base_dict, slice_df):
-                        prev_val = None
-                        for p in periods_ordered:
-                            match_val = slice_df[slice_df["periode"] == p][
-                                "total_awb"
-                            ].values
-                            curr_val = int(match_val[0]) if len(match_val) > 0 else 0
-                            base_dict[f"{p} (AWB)"] = curr_val
-                            base_dict[f"{p} (% Growth)"] = (
-                                f"{((curr_val - prev_val) / prev_val) * 100.0:+.2f}%"
-                                if prev_val and prev_val > 0
-                                else "0.00%"
-                            )
-                            prev_val = curr_val if curr_val > 0 else prev_val
-                        return base_dict
-
-                    pivot_data = []
-                    for cab in main_cabangs:
-                        cab_df = df_pivot_raw[df_pivot_raw["Cabang"] == cab]
-                        if trend_breakdown_mode == "Total (All)":
-                            row_dict = append_period_metrics({"Cabang": cab}, cab_df)
-                            pivot_data.append(row_dict)
-
-                        elif trend_breakdown_mode == "Per Service":
-                            avail_svcs = [
-                                s
-                                for s in svc_sort_order
-                                if s in cab_df["Service"].unique()
-                            ]
-                            for svc_name in avail_svcs:
-                                sub_df = cab_df[cab_df["Service"] == svc_name]
-                                row_dict = append_period_metrics(
-                                    {"Cabang": cab, "Service": svc_name}, sub_df
-                                )
-                                pivot_data.append(row_dict)
-
-                        elif trend_breakdown_mode == "Per COD/Non-COD":
-                            avail_pays = [
-                                p
-                                for p in pay_sort_order
-                                if p in cab_df["Payment"].unique()
-                            ]
-                            for pay_name in avail_pays:
-                                sub_df = cab_df[cab_df["Payment"] == pay_name]
-                                row_dict = append_period_metrics(
-                                    {"Cabang": cab, "Payment": pay_name}, sub_df
-                                )
-                                pivot_data.append(row_dict)
-
+                    with st.container(border=True):
+                        if trend_view_mode == "Harian (Daily)":
+                            df_pivot_raw["periode"] = pd.to_datetime(
+                                df_pivot_raw["period_raw"]
+                            ).dt.strftime("%d %b %Y")
+                        elif trend_view_mode == "Mingguan (Weekly)":
+                            df_pivot_raw["periode"] = "Week " + df_pivot_raw[
+                                "period_raw"
+                            ].astype(int).astype(str)
                         else:
-                            avail_svcs = [
-                                s
-                                for s in svc_sort_order
-                                if s in cab_df["Service"].unique()
-                            ]
-                            for svc_name in avail_svcs:
-                                svc_df = cab_df[cab_df["Service"] == svc_name]
-                                avail_pays = [
-                                    p
-                                    for p in pay_sort_order
-                                    if p in svc_df["Payment"].unique()
+                            df_pivot_raw["periode"] = (
+                                pd.to_datetime(
+                                    df_pivot_raw["period_raw"].astype(str) + "-01",
+                                    errors="coerce",
+                                )
+                                .dt.strftime("%b %Y")
+                                .fillna(df_pivot_raw["period_raw"])
+                            )
+
+                        main_cabangs = [
+                            "Malang",
+                            "Blitar",
+                            "Batu",
+                            "Kepanjen",
+                            "Turen",
+                            "Bululawang",
+                        ]
+                        svc_sort_order = ["REG", "JTR", "CTC", "YES", "OTHER"]
+                        pay_sort_order = ["Non COD", "COD"]
+                        periods_ordered = df_pivot_raw["periode"].unique().tolist()
+
+                        def append_period_metrics(base_dict, slice_df):
+                            prev_val = None
+                            for p in periods_ordered:
+                                match_val = slice_df[slice_df["periode"] == p][
+                                    "total_awb"
+                                ].values
+                                curr_val = int(match_val[0]) if len(match_val) > 0 else 0
+                                base_dict[f"{p} (AWB)"] = curr_val
+                                base_dict[f"{p} (% Growth)"] = (
+                                    f"{((curr_val - prev_val) / prev_val) * 100.0:+.2f}%"
+                                    if prev_val and prev_val > 0
+                                    else "0.00%"
+                                )
+                                prev_val = curr_val if curr_val > 0 else prev_val
+                            return base_dict
+
+                        pivot_data = []
+                        for cab in main_cabangs:
+                            cab_df = df_pivot_raw[df_pivot_raw["Cabang"] == cab]
+                            if trend_breakdown_mode == "Total (All)":
+                                row_dict = append_period_metrics({"Cabang": cab}, cab_df)
+                                pivot_data.append(row_dict)
+
+                            elif trend_breakdown_mode == "Per Service":
+                                avail_svcs = [
+                                    s
+                                    for s in svc_sort_order
+                                    if s in cab_df["Service"].unique()
                                 ]
-                                for pay_name in avail_pays:
-                                    sub_df = svc_df[svc_df["Payment"] == pay_name]
+                                for svc_name in avail_svcs:
+                                    sub_df = cab_df[cab_df["Service"] == svc_name]
                                     row_dict = append_period_metrics(
-                                        {
-                                            "Cabang": cab,
-                                            "Service": svc_name,
-                                            "Payment": pay_name,
-                                        },
-                                        sub_df,
+                                        {"Cabang": cab, "Service": svc_name}, sub_df
                                     )
                                     pivot_data.append(row_dict)
 
-                    df_final_pivot = pd.DataFrame(pivot_data)
-                    tbl_height = (
-                        265
-                        if trend_breakdown_mode == "Total (All)"
-                        else min(520, max(280, (len(df_final_pivot) + 1) * 35 + 10))
-                    )
-                    st.dataframe(
-                        df_final_pivot, use_container_width=True, height=tbl_height
-                    )
+                            elif trend_breakdown_mode == "Per COD/Non-COD":
+                                avail_pays = [
+                                    p
+                                    for p in pay_sort_order
+                                    if p in cab_df["Payment"].unique()
+                                ]
+                                for pay_name in avail_pays:
+                                    sub_df = cab_df[cab_df["Payment"] == pay_name]
+                                    row_dict = append_period_metrics(
+                                        {"Cabang": cab, "Payment": pay_name}, sub_df
+                                    )
+                                    pivot_data.append(row_dict)
 
-                    safe_bd_tag = (
-                        trend_breakdown_mode.replace(" ", "_")
-                        .replace("/", "_")
-                        .replace("&", "dan")
-                        .replace("(", "")
-                        .replace(")", "")
-                    )
-                    st.download_button(
-                        f"📥 Download CSV Produktivitas Cabang ({trend_breakdown_mode})",
-                        df_final_pivot.to_csv(index=False).encode("utf-8"),
-                        f"Produktivitas_Cabang_{safe_bd_tag}.csv",
-                        "text/csv",
-                    )
+                            else:
+                                avail_svcs = [
+                                    s
+                                    for s in svc_sort_order
+                                    if s in cab_df["Service"].unique()
+                                ]
+                                for svc_name in avail_svcs:
+                                    svc_df = cab_df[cab_df["Service"] == svc_name]
+                                    avail_pays = [
+                                        p
+                                        for p in pay_sort_order
+                                        if p in svc_df["Payment"].unique()
+                                    ]
+                                    for pay_name in avail_pays:
+                                        sub_df = svc_df[svc_df["Payment"] == pay_name]
+                                        row_dict = append_period_metrics(
+                                            {
+                                                "Cabang": cab,
+                                                "Service": svc_name,
+                                                "Payment": pay_name,
+                                            },
+                                            sub_df,
+                                        )
+                                        pivot_data.append(row_dict)
+
+                        df_final_pivot = pd.DataFrame(pivot_data)
+                        tbl_height = (
+                            265
+                            if trend_breakdown_mode == "Total (All)"
+                            else min(520, max(280, (len(df_final_pivot) + 1) * 35 + 10))
+                        )
+                        st.dataframe(
+                            df_final_pivot, use_container_width=True, height=tbl_height
+                        )
+
+                        safe_bd_tag = (
+                            trend_breakdown_mode.replace(" ", "_")
+                            .replace("/", "_")
+                            .replace("&", "dan")
+                            .replace("(", "")
+                            .replace(")", "")
+                        )
+                        st.download_button(
+                            f"📥 Download CSV Produktivitas Cabang ({trend_breakdown_mode})",
+                            df_final_pivot.to_csv(index=False).encode("utf-8"),
+                            f"Produktivitas_Cabang_{safe_bd_tag}.csv",
+                            "text/csv",
+                        )
                 else:
                     st.info(
                         "Tidak ada data produktivitas cabang pada kombinasi filter yang dipilih."
@@ -3168,19 +3478,21 @@ try:
                         for row_idx in range(n_rows):
                             val = pivot_with_total[col].iloc[row_idx]
                             if row_idx == n_rows - 1:
-                                col_color_list.append("#0f172a")
+                                col_color_list.append(PALETTE["navy"])
                                 col_font_list.append(
-                                    "#38bdf8" if col == "Grand Total" else "#ffffff"
+                                    PALETTE["aqua"] if col == "Grand Total" else "#FFFFFF"
                                 )
                             elif col in ["Cabang", "Grand Total"]:
-                                col_color_list.append("#1e293b")
+                                col_color_list.append(
+                                    PALETTE["blue"] if col == "Grand Total" else UI_THEME["tbl_zero_bg"]
+                                )
                                 col_font_list.append(
-                                    "#38bdf8" if col == "Grand Total" else "#ffffff"
+                                    "#FFFFFF" if col == "Grand Total" else UI_THEME["chart_title"]
                                 )
                             else:
                                 if val <= 0:
-                                    col_color_list.append("#1e293b")
-                                    col_font_list.append("#64748b")
+                                    col_color_list.append(UI_THEME["tbl_zero_bg"])
+                                    col_font_list.append(UI_THEME["tbl_zero_fg"])
                                 elif col == "H+0":
                                     col_color_list.append("#28a745")
                                     col_font_list.append("#ffffff")
@@ -3198,8 +3510,8 @@ try:
                                     col_color_list.append("#dc3545")
                                     col_font_list.append("#ffffff")
                                 else:
-                                    col_color_list.append("#1e293b")
-                                    col_font_list.append("#ffffff")
+                                    col_color_list.append(UI_THEME["tbl_zero_bg"])
+                                    col_font_list.append(UI_THEME["chart_title"])
                         cell_colors.append(col_color_list)
                         font_colors.append(col_font_list)
 
@@ -3219,19 +3531,19 @@ try:
                                 columnwidth=[1.3] + [0.85] * (len(headers) - 2) + [1.1],
                                 header=dict(
                                     values=[f"<b>{h}</b>" for h in headers],
-                                    fill_color="#0f172a",
-                                    line_color="#334155",
+                                    fill_color=PALETTE["navy"],
+                                    line_color=PALETTE["cyan"],
                                     align=[
                                         "left" if h == "Cabang" else "center"
                                         for h in headers
                                     ],
-                                    font=dict(color="#f8fafc", size=13),
+                                    font=dict(color="#FFFFFF", size=13),
                                     height=34,
                                 ),
                                 cells=dict(
                                     values=cell_values,
                                     fill_color=cell_colors,
-                                    line_color="#334155",
+                                    line_color="#334155" if IS_DARK else "#CBD5E1",
                                     align=[
                                         "left" if h == "Cabang" else "center"
                                         for h in headers
@@ -3246,7 +3558,7 @@ try:
                         title=dict(
                             text=f"<b>{title_text}</b>",
                             x=0,
-                            font=dict(size=15, color="#f8fafc"),
+                            font=dict(size=15, color=UI_THEME["chart_title"]),
                         ),
                         margin=dict(l=5, r=5, t=42, b=5),
                         paper_bgcolor="rgba(0,0,0,0)",
