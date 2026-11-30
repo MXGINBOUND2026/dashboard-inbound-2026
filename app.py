@@ -88,12 +88,12 @@ JNE_LOGO_SRC = get_jne_logo_src(JNE_LOGO_FILE_ID)
 # SIDEBAR (SPACING RAPI & PRESISI)
 # =========================================================
 with st.sidebar:
-    # 1. Header Logo JNE + JNE MALANG • 2026
+    # 1. Header Logo JNE + JNE MALANG (Tanpa Tahun 2026)
     st.markdown(
         f"""
         <div class="sb-top-brand">
             <img src="{JNE_LOGO_SRC}" alt="JNE Logo" class="sb-jne-logo" />
-            <span class="sb-top-title">JNE MALANG &bull; 2026</span>
+            <span class="sb-top-title">JNE MALANG</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -252,19 +252,22 @@ header[data-testid="stHeader"] {{
     max-width: 100% !important;
 }}
 
-/* Sidebar Base & Balanced Vertical Spacing */
+/* Sidebar Base & Top Alignment */
 [data-testid="stSidebar"] {{
     background-color: {UI_THEME['sidebar_bg']} !important;
     border-right: 1px solid {UI_THEME['card_border']} !important;
 }}
-[data-testid="stSidebarContent"] {{
-    padding: 0.85rem 0.85rem 1.2rem 0.85rem !important;
+[data-testid="stSidebarHeader"] {{
+    height: 26px !important;
+    min-height: 26px !important;
+    padding: 4px 8px 0 8px !important;
+}}
+[data-testid="stSidebarContent"],
+[data-testid="stSidebarUserContent"] {{
+    padding: 0.2rem 0.9rem 1.25rem 0.9rem !important;
 }}
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-    gap: 0.35rem !important;
-}}
-[data-testid="stSidebar"] .element-container {{
-    margin-bottom: 0 !important;
+    gap: 0.48rem !important;
 }}
 [data-testid="stSidebar"] label,
 [data-testid="stSidebar"] .stMarkdown p {{
@@ -272,48 +275,53 @@ header[data-testid="stHeader"] {{
     font-size: 13px !important;
 }}
 
-/* Top Brand Header (Logo JNE + JNE MALANG • 2026) */
+/* Top Brand Header (Logo JNE + JNE MALANG) */
 .sb-top-brand {{
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 2px 3px 2px;
-    margin: 0;
+    gap: 9px;
+    padding: 0 2px;
+    margin-top: 0 !important;
+    margin-bottom: 10px !important;
 }}
 .sb-jne-logo {{
-    height: 19px;
+    height: 20px;
     width: auto;
     object-fit: contain;
     display: block;
 }}
 .sb-top-title {{
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 800;
     color: {UI_THEME['text_primary']} !important;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.3px;
     line-height: 1.2;
     white-space: nowrap;
 }}
 
-/* Section Header dengan Garis Pemisah Simetris */
+/* Section Header dengan Garis Pemisah & Jarak Simetris */
 .sb-section-header {{
     border-top: 1px solid {UI_THEME['card_border']};
-    padding-top: 10px;
-    margin-top: 4px;
-    margin-bottom: 2px;
+    padding-top: 12px !important;
+    margin-top: 6px !important;
+    margin-bottom: 8px !important;
     font-size: 14px;
     font-weight: 800;
     color: {UI_THEME['text_primary']} !important;
     display: flex;
     align-items: center;
     gap: 6px;
-    line-height: 1.3;
+    line-height: 1.35;
 }}
 
-/* Compact Inputs, Checkbox & Dropdowns in Sidebar */
+/* Spacing Input Password, Checkbox & Dropdowns in Sidebar */
+[data-testid="stSidebar"] [data-testid="stTextInput"] {{
+    margin-bottom: 6px !important;
+}}
 [data-testid="stSidebar"] [data-testid="stTextInput"] label {{
-    margin-bottom: 3px !important;
+    margin-bottom: 6px !important;
     min-height: 0 !important;
+    line-height: 1.35 !important;
 }}
 [data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="input"] {{
     min-height: 36px !important;
@@ -321,8 +329,11 @@ header[data-testid="stHeader"] {{
     border-radius: 8px !important;
 }}
 [data-testid="stSidebar"] [data-testid="stCheckbox"] {{
-    margin-top: 1px !important;
-    margin-bottom: 3px !important;
+    margin-top: 2px !important;
+    margin-bottom: 8px !important;
+}}
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label {{
+    line-height: 1.35 !important;
 }}
 [data-testid="stSidebar"] [data-testid="stForm"] {{
     border: none !important;
@@ -331,7 +342,7 @@ header[data-testid="stHeader"] {{
     box-shadow: none !important;
 }}
 [data-testid="stSidebar"] [data-testid="stForm"] [data-testid="stVerticalBlock"] {{
-    gap: 0.42rem !important;
+    gap: 0.48rem !important;
 }}
 [data-testid="stSidebar"] [data-baseweb="select"] > div {{
     min-height: 36px !important;
@@ -369,6 +380,9 @@ header[data-testid="stHeader"] {{
 }}
 
 /* Segmented Capsule Track untuk Theme Switcher (☀️ Light Mode | 🌙) */
+.st-key-sb_theme_box {{
+    margin-bottom: 8px !important;
+}}
 .st-key-sb_theme_box [data-testid="stHorizontalBlock"] {{
     background-color: {UI_THEME['toggle_track']} !important;
     border-radius: 999px !important;
@@ -419,8 +433,11 @@ header[data-testid="stHeader"] {{
 }}
 
 /* Menu Navigasi Pill Buttons (Sejajar Vertikal & Rapat) */
+.st-key-sb_nav_box {{
+    margin-bottom: 4px !important;
+}}
 .st-key-sb_nav_box [data-testid="stVerticalBlock"] {{
-    gap: 3px !important;
+    gap: 4px !important;
 }}
 .st-key-sb_nav_box button {{
     display: flex !important;
