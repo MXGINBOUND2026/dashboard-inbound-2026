@@ -85,7 +85,7 @@ IS_DARK = st.session_state.ui_theme_mode == "Dark"
 JNE_LOGO_SRC = get_jne_logo_src(JNE_LOGO_FILE_ID)
 
 # =========================================================
-# SIDEBAR (SESUAI CAPTURE KEDUA)
+# SIDEBAR (SPACING RAPI & PRESISI)
 # =========================================================
 with st.sidebar:
     # 1. Header Logo JNE + JNE MALANG • 2026
@@ -100,8 +100,7 @@ with st.sidebar:
     )
 
     # 2. Segmented Theme Toggle (☀️ Light Mode | 🌙)
-    with st.container():
-        st.markdown('<div class="sb-theme-marker"></div>', unsafe_allow_html=True)
+    with st.container(key="sb_theme_box"):
         t_col1, t_col2 = st.columns([1.45, 0.85], gap="small")
         with t_col1:
             if st.button(
@@ -124,11 +123,10 @@ with st.sidebar:
                     st.session_state.ui_theme_mode = "Dark"
                     st.rerun()
 
-    # 3. Menu Navigasi Pill (Tanpa Bulatan Radio)
-    with st.container():
-        st.markdown('<div class="sb-nav-marker"></div>', unsafe_allow_html=True)
+    # 3. Menu Navigasi Pill (Tanpa Bulatan Radio & Sejajar Presisi)
+    with st.container(key="sb_nav_box"):
         if st.button(
-            "📊  Main Dashboard",
+            "📊\u00A0\u00A0Main Dashboard",
             key="nav_btn_main",
             type="primary"
             if st.session_state.active_menu_page == "Main Dashboard"
@@ -140,7 +138,7 @@ with st.sidebar:
                 st.rerun()
 
         if st.button(
-            "🔒  Summary Exec",
+            "🔒\u00A0\u00A0Summary Exec",
             key="nav_btn_exec",
             type="primary"
             if st.session_state.active_menu_page == "Summary Exec"
@@ -151,11 +149,9 @@ with st.sidebar:
                 st.session_state.active_menu_page = "Summary Exec"
                 st.rerun()
 
-    st.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
-
     # 4. Keamanan Executive
     st.markdown(
-        '<div class="sb-section-title">🔐 Keamanan Executive</div>',
+        '<div class="sb-section-header">🔐 Keamanan Executive</div>',
         unsafe_allow_html=True,
     )
     summary_pass = st.text_input(
@@ -165,11 +161,9 @@ with st.sidebar:
         key="summary_pass_input",
     )
 
-    st.markdown('<div class="sb-divider"></div>', unsafe_allow_html=True)
-
     # 5. Header Filter Data Dashboard
     st.markdown(
-        '<div class="sb-section-title">🔍 Filter Data Dashboard</div>',
+        '<div class="sb-section-header">🔍 Filter Data Dashboard</div>',
         unsafe_allow_html=True,
     )
 
@@ -238,7 +232,7 @@ else:
     }
 
 # =========================================================
-# CSS STYLING (SIDEBAR PERSIS CAPTURE KEDUA & 3D BENTO CARDS)
+# CSS STYLING (SIDEBAR SPACING PRESISI & 3D BENTO CARDS)
 # =========================================================
 st.markdown(
     f"""<style>
@@ -258,18 +252,19 @@ header[data-testid="stHeader"] {{
     max-width: 100% !important;
 }}
 
-/* Sidebar Base */
+/* Sidebar Base & Balanced Vertical Spacing */
 [data-testid="stSidebar"] {{
     background-color: {UI_THEME['sidebar_bg']} !important;
     border-right: 1px solid {UI_THEME['card_border']} !important;
 }}
 [data-testid="stSidebarContent"] {{
-    padding-top: 0.85rem !important;
-    padding-left: 0.9rem !important;
-    padding-right: 0.9rem !important;
+    padding: 0.85rem 0.85rem 1.2rem 0.85rem !important;
 }}
 [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-    gap: 0.42rem !important;
+    gap: 0.35rem !important;
+}}
+[data-testid="stSidebar"] .element-container {{
+    margin-bottom: 0 !important;
 }}
 [data-testid="stSidebar"] label,
 [data-testid="stSidebar"] .stMarkdown p {{
@@ -281,118 +276,69 @@ header[data-testid="stHeader"] {{
 .sb-top-brand {{
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 2px 2px 6px 2px;
-    margin-bottom: 2px;
+    gap: 8px;
+    padding: 0 2px 3px 2px;
+    margin: 0;
 }}
 .sb-jne-logo {{
-    height: 24px;
+    height: 19px;
     width: auto;
     object-fit: contain;
-    border-radius: 3px;
+    display: block;
 }}
 .sb-top-title {{
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 800;
     color: {UI_THEME['text_primary']} !important;
     letter-spacing: 0.2px;
+    line-height: 1.2;
     white-space: nowrap;
 }}
 
-/* Segmented Capsule Track untuk Theme Switcher (☀️ Light Mode | 🌙) */
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-theme-marker) [data-testid="stHorizontalBlock"] {{
-    background-color: {UI_THEME['toggle_track']} !important;
-    border-radius: 999px !important;
-    padding: 3px !important;
-    gap: 3px !important;
-    border: 1px solid {UI_THEME['card_border']} !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-theme-marker) button {{
-    border-radius: 999px !important;
-    min-height: 31px !important;
-    height: 31px !important;
-    padding: 0 10px !important;
-    font-size: 12.5px !important;
-    box-shadow: none !important;
-    border: none !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-theme-marker) button[kind="primary"] {{
-    background: {UI_THEME['toggle_active_bg']} !important;
-    color: {UI_THEME['toggle_active_fg']} !important;
-    font-weight: 700 !important;
-    box-shadow: 0 2px 6px rgba(27, 54, 93, 0.14) !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-theme-marker) button[kind="primary"] p {{
-    color: {UI_THEME['toggle_active_fg']} !important;
-    font-weight: 700 !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-theme-marker) button[kind="secondary"] {{
-    background: transparent !important;
-    color: {UI_THEME['toggle_inactive_fg']} !important;
-    font-weight: 600 !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-theme-marker) button[kind="secondary"] p {{
-    color: {UI_THEME['toggle_inactive_fg']} !important;
-}}
-
-/* Menu Navigasi Pill Buttons (Main Dashboard & Summary Exec) */
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) {{
-    gap: 4px !important;
-    margin-top: 2px !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button {{
-    display: flex !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    text-align: left !important;
-    border-radius: 10px !important;
-    min-height: 38px !important;
-    height: 38px !important;
-    padding: 0 14px !important;
-    transition: all 0.16s ease !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button > div {{
-    justify-content: flex-start !important;
-    width: 100% !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button[kind="secondary"] {{
-    background: transparent !important;
-    border: 1px solid transparent !important;
-    box-shadow: none !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button[kind="secondary"] p {{
-    color: {UI_THEME['nav_inactive_fg']} !important;
-    font-weight: 600 !important;
-    font-size: 13.5px !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button[kind="secondary"]:hover {{
-    background: rgba(96, 193, 229, 0.12) !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button[kind="primary"] {{
-    background: linear-gradient(90deg, #12345B 0%, #005A9C 65%, #0B74B8 100%) !important;
-    border: none !important;
-    box-shadow: 0 4px 12px rgba(0, 90, 156, 0.26) !important;
-}}
-[data-testid="stSidebar"] div[data-testid="stVerticalBlock"]:has(.sb-nav-marker) button[kind="primary"] p {{
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-    font-size: 13.5px !important;
-}}
-
-/* Section Divider & Titles in Sidebar */
-.sb-divider {{
-    height: 1px;
-    background: {UI_THEME['card_border']};
-    margin: 5px 0;
-}}
-.sb-section-title {{
+/* Section Header dengan Garis Pemisah Simetris */
+.sb-section-header {{
+    border-top: 1px solid {UI_THEME['card_border']};
+    padding-top: 10px;
+    margin-top: 4px;
+    margin-bottom: 2px;
     font-size: 14px;
     font-weight: 800;
     color: {UI_THEME['text_primary']} !important;
-    margin: 1px 0 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.3;
 }}
 
-/* Clean White Input & Multiselect Styling in Sidebar & Canvas */
+/* Compact Inputs, Checkbox & Dropdowns in Sidebar */
+[data-testid="stSidebar"] [data-testid="stTextInput"] label {{
+    margin-bottom: 3px !important;
+    min-height: 0 !important;
+}}
+[data-testid="stSidebar"] [data-testid="stTextInput"] div[data-baseweb="input"] {{
+    min-height: 36px !important;
+    height: 36px !important;
+    border-radius: 8px !important;
+}}
+[data-testid="stSidebar"] [data-testid="stCheckbox"] {{
+    margin-top: 1px !important;
+    margin-bottom: 3px !important;
+}}
+[data-testid="stSidebar"] [data-testid="stForm"] {{
+    border: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}}
+[data-testid="stSidebar"] [data-testid="stForm"] [data-testid="stVerticalBlock"] {{
+    gap: 0.42rem !important;
+}}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {{
+    min-height: 36px !important;
+    border-radius: 8px !important;
+}}
+
+/* Clean White Input & Multiselect Styling */
 [data-testid="stTextInput"] div[data-baseweb="input"],
 [data-testid="stTextInput"] div[data-baseweb="base-input"],
 [data-testid="stTextInput"] input {{
@@ -404,7 +350,7 @@ header[data-testid="stHeader"] {{
 [data-baseweb="base-input"] {{
     background-color: {UI_THEME['input_bg']} !important;
     border: 1px solid {UI_THEME['card_border']} !important;
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     color: {UI_THEME['text_primary']} !important;
 }}
 [data-baseweb="select"] span,
@@ -416,26 +362,116 @@ header[data-testid="stHeader"] {{
 [data-baseweb="tag"] {{
     background-color: #005A9C !important;
     color: #FFFFFF !important;
-    border-radius: 7px !important;
+    border-radius: 6px !important;
 }}
 [data-baseweb="tag"] span {{
     color: #FFFFFF !important;
 }}
 
-/* Sidebar Form Container Borderless & Compact */
-[data-testid="stSidebar"] [data-testid="stForm"] {{
+/* Segmented Capsule Track untuk Theme Switcher (☀️ Light Mode | 🌙) */
+.st-key-sb_theme_box [data-testid="stHorizontalBlock"] {{
+    background-color: {UI_THEME['toggle_track']} !important;
+    border-radius: 999px !important;
+    padding: 3px !important;
+    gap: 4px !important;
+    align-items: center !important;
+    border: 1px solid {UI_THEME['card_border']} !important;
+}}
+.st-key-sb_theme_box button {{
+    border-radius: 999px !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
     border: none !important;
-    padding: 0 !important;
-    background: transparent !important;
     box-shadow: none !important;
+    margin: 0 !important;
+}}
+.st-key-sb_theme_box button > div {{
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+}}
+.st-key-sb_theme_box button[kind="primary"] {{
+    background: {UI_THEME['toggle_active_bg']} !important;
+    color: {UI_THEME['toggle_active_fg']} !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14) !important;
+}}
+.st-key-sb_theme_box button[kind="primary"] p {{
+    color: {UI_THEME['toggle_active_fg']} !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    margin: 0 !important;
+}}
+.st-key-sb_theme_box button[kind="secondary"] {{
+    background: transparent !important;
+    color: {UI_THEME['toggle_inactive_fg']} !important;
+}}
+.st-key-sb_theme_box button[kind="secondary"] p {{
+    color: {UI_THEME['toggle_inactive_fg']} !important;
+    font-weight: 600 !important;
+    font-size: 13px !important;
+    margin: 0 !important;
+}}
+
+/* Menu Navigasi Pill Buttons (Sejajar Vertikal & Rapat) */
+.st-key-sb_nav_box [data-testid="stVerticalBlock"] {{
+    gap: 3px !important;
+}}
+.st-key-sb_nav_box button {{
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    text-align: left !important;
+    border-radius: 8px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    transition: all 0.15s ease !important;
+}}
+.st-key-sb_nav_box button > div {{
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: 100% !important;
+}}
+.st-key-sb_nav_box button[kind="secondary"] {{
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    box-shadow: none !important;
+}}
+.st-key-sb_nav_box button[kind="secondary"] p {{
+    color: {UI_THEME['nav_inactive_fg']} !important;
+    font-weight: 500 !important;
+    font-size: 13.5px !important;
+    margin: 0 !important;
+}}
+.st-key-sb_nav_box button[kind="secondary"]:hover {{
+    background: rgba(96, 193, 229, 0.12) !important;
+}}
+.st-key-sb_nav_box button[kind="primary"] {{
+    background: linear-gradient(90deg, #102A4C 0%, #005A9C 65%, #0D74B8 100%) !important;
+    border: none !important;
+    box-shadow: 0 3px 10px rgba(0, 90, 156, 0.24) !important;
+}}
+.st-key-sb_nav_box button[kind="primary"] p {{
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
+    font-size: 13.5px !important;
+    margin: 0 !important;
 }}
 
 h1, h2, h3, h4, .stSubheader {{
     color: {UI_THEME['text_primary']} !important;
 }}
 
-/* 3D Bento Container for Charts & Blocks */
-div[data-testid="stVerticalBlockBorderWrapper"] {{
+/* 3D Bento Container for Charts & Blocks (Main Canvas Only) */
+section.main div[data-testid="stVerticalBlockBorderWrapper"] {{
     background: {UI_THEME['card_bg']} !important;
     border: 1px solid {UI_THEME['card_border']} !important;
     border-radius: 18px !important;
@@ -444,7 +480,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     margin-bottom: 12px;
 }}
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
+section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     box-shadow: {UI_THEME['card_shadow_hover']} !important;
 }}
 
@@ -663,17 +699,26 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     font-weight: 700 !important;
 }}
 
-/* General Buttons */
-.stButton > button[kind="secondary"], .stDownloadButton > button {{
+/* General Buttons (Main Canvas & Sidebar Action Buttons) */
+section.main .stButton > button[kind="secondary"],
+section.main .stDownloadButton > button,
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button,
+.st-key-sb_refresh_btn button {{
     background: {UI_THEME['card_solid']} !important;
     color: {UI_THEME['text_primary']} !important;
-    border-radius: 11px !important;
+    border-radius: 8px !important;
+    min-height: 36px !important;
+    height: 36px !important;
     border: 1px solid {UI_THEME['card_border']} !important;
-    box-shadow: 0 3px 8px rgba(27, 54, 93, 0.06) !important;
+    box-shadow: 0 2px 6px rgba(27, 54, 93, 0.06) !important;
     font-weight: 600 !important;
-    transition: all 0.18s ease !important;
+    font-size: 13px !important;
+    transition: all 0.16s ease !important;
 }}
-.stButton > button[kind="secondary"]:hover, .stDownloadButton > button:hover {{
+section.main .stButton > button[kind="secondary"]:hover,
+section.main .stDownloadButton > button:hover,
+[data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button:hover,
+.st-key-sb_refresh_btn button:hover {{
     border-color: #60C1E5 !important;
     transform: translateY(-1px);
 }}
@@ -1191,18 +1236,19 @@ try:
                 "🚀 Terapkan Filter", use_container_width=True
             )
 
-        if st.button(
-            "🔄 Refresh & Tarik Data Terbaru",
-            key="btn_refresh_bottom",
-            use_container_width=True,
-        ):
-            st.cache_resource.clear()
-            st.cache_data.clear()
-            if os.path.exists(LOCAL_PARQUET_PATH):
-                os.remove(LOCAL_PARQUET_PATH)
-            gc.collect()
-            st.success("Cache dibersihkan! Mengunduh file terbaru...")
-            st.rerun()
+        with st.container(key="sb_refresh_btn"):
+            if st.button(
+                "🔄 Refresh & Tarik Data Terbaru",
+                key="btn_refresh_bottom",
+                use_container_width=True,
+            ):
+                st.cache_resource.clear()
+                st.cache_data.clear()
+                if os.path.exists(LOCAL_PARQUET_PATH):
+                    os.remove(LOCAL_PARQUET_PATH)
+                gc.collect()
+                st.success("Cache dibersihkan! Mengunduh file terbaru...")
+                st.rerun()
 
     def build_in_clause(column_name, selected_list):
         if not selected_list:
