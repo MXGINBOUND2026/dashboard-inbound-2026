@@ -1378,7 +1378,7 @@ try:
                         for _, row in top_kec_df.iterrows()
                     ]
                 )
-                or "Tidak ada backlog UnRunsheet"
+                or "Tidak ada UnRunsheet"
             )
 
             st.markdown(
@@ -1451,7 +1451,7 @@ try:
             with c2:
                 st.markdown(
                     render_kpi_card(
-                        "⚠️ UnInbound Backlog",
+                        "⚠️ UnInbound",
                         f"{total_uninbound:,}",
                         f"Porsi dari Total AWB: <b>{uninbound_rate:.2f}%</b>",
                         accent_color=PALETTE["cyan"] if total_uninbound > 0 else "#28a745",
@@ -1847,7 +1847,7 @@ try:
                             pass
                         fig_top.update_layout(
                             title=dict(
-                                text="<b>🔥 Top 5 Kecamatan Dengan Backlog UnRunsheet Tertinggi</b>",
+                                text="<b>🔥 Top 5 Kecamatan Dengan UnRunsheet Tertinggi</b>",
                                 x=0,
                                 font=dict(size=14, color=UI_THEME["chart_title"]),
                             ),
@@ -2157,7 +2157,7 @@ try:
                         gc.collect()
                     else:
                         st.success(
-                            "🎉 Tidak ada backlog UnInbound pada filter saat ini."
+                            "🎉 Tidak ada UnInbound pada filter saat ini."
                         )
 
     # =========================================================
