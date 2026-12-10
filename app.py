@@ -946,12 +946,19 @@ def get_kpi_status_visual(actual_pct, target_pct):
         )
 
 
-def get_kpi_targets_for_row(mode, zona_code, pay_mode="Non COD", service_group="REG"):
+def get_kpi_targets_for_row(
+    mode, zona_code, pay_mode="Non COD", service_group="REG", svc_display="All"
+):
     z = str(zona_code).strip().upper()
     if z not in ("A", "B", "C"):
         z = "B"
 
-    if mode in ("CTC", "YES", "RUNSHEET_ENTRY", "RUNSHEET_INBOUND"):
+    if mode in ("RUNSHEET_ENTRY", "RUNSHEET_INBOUND"):
+        if svc_display in ("YES", "CTC"):
+            raw_t = {"H+0": 100.0}
+        else:
+            raw_t = {"H+1": 100.0}
+    elif mode in ("CTC", "YES"):
         raw_t = KPI_TARGETS_CONFIG[mode]
     else:
         svc_key = "JTR" if service_group == "JTR" else "REG"
@@ -978,12 +985,12 @@ def get_final_milestone_info(
     if mode in ("CTC", "YES"):
         raw_t = KPI_TARGETS_CONFIG[mode]
         prefix = mode
-    elif mode == "RUNSHEET_ENTRY":
-        raw_t = KPI_TARGETS_CONFIG[mode]
-        prefix = "YES & CTC" if svc_display == "All" else svc_display
-    elif mode == "RUNSHEET_INBOUND":
-        raw_t = KPI_TARGETS_CONFIG[mode]
-        svc_lbl = "REG & JTR/TRC" if svc_display == "All" else svc_display
+    elif mode in ("RUNSHEET_ENTRY", "RUNSHEET_INBOUND"):
+        if svc_display in ("YES", "CTC"):
+            raw_t = {"H+0": 100.0}
+        else:
+            raw_t = {"H+1": 100.0}
+        svc_lbl = "All Service" if svc_display == "All" else svc_display
         pay_lbl = f" {pay_mode}" if pay_mode in ("Non COD", "COD") else ""
         prefix = f"{svc_lbl}{pay_lbl}"
     else:
@@ -2774,23 +2781,23 @@ try:
                             active_svc_filter = service_filter_sql
                             rs_param_choice = None
 
-                            # Jika blok SLA Runsheet, tampilkan 2 pilihan parameter sesuai ketentuan
+                            # Jika blok SLA Runsheet, tampilkan 2 pilihan parameter: Tanggal Transaksi atau Tanggal Last_Inbound
                             if is_runsheet_sla:
                                 rs_param_choice = st.radio(
                                     "⚙️ Pilih Parameter Dasar Perhitungan 1st Runsheet:",
                                     [
-                                        "1. Tanggal Transaksi (TGL_ENTRY) ➔ 1st Runsheet [YES & CTC | Target 100% H+0]",
-                                        "2. Tanggal Last_Inbound ➔ 1st Runsheet [REG, JTR & TRC | Target 100% H+1]",
+                                        "Tanggal Transaksi",
+                                        "Tanggal Last_Inbound",
                                     ],
                                     index=1,
                                     horizontal=True,
                                     key=f"rs_param_{block_key}",
                                 )
-                                if rs_param_choice.startswith("1."):
+                                if rs_param_choice == "Tanggal Transaksi":
                                     active_mode = "RUNSHEET_ENTRY"
                                     active_base_ts = "TGL_ENTRY"
                                     active_bucket_col = "lt_entry_1st_runsheet_bucket"
-                                    active_svc_filter = "(UPPER(COALESCE(SERVICE, '')) LIKE '%YES%' OR UPPER(COALESCE(SERVICE, '')) LIKE '%CTC%')"
+                                    active_svc_filter = ""
                                 else:
                                     active_mode = "RUNSHEET_INBOUND"
                                     active_base_ts = "Last_Inbound"
@@ -2841,8 +2848,8 @@ try:
                                         horizontal=True,
                                         key=f"svc_{block_key}_{active_mode}",
                                     )
-                            elif active_mode == "RUNSHEET_INBOUND":
-                                col_d1, col_d2, col_d3 = st.columns([1.45, 0.95, 1.1])
+                            elif active_mode in ("RUNSHEET_INBOUND", "RUNSHEET_ENTRY"):
+                                col_d1, col_d2, col_d3 = st.columns([1.35, 0.90, 1.35])
                                 with col_d1:
                                     drilldown_mode = st.radio(
                                         "🔎 Drilldown Zona & Kecamatan:",
@@ -2866,37 +2873,7 @@ try:
                                 with col_d3:
                                     svc_rute_opt = st.radio(
                                         "🚚 Service:",
-                                        ["All", "REG", "JTR (JTR & TRC)"],
-                                        index=0,
-                                        horizontal=True,
-                                        key=f"svc_{block_key}_{active_mode}",
-                                    )
-                            elif active_mode == "RUNSHEET_ENTRY":
-                                col_d1, col_d2, col_d3 = st.columns([1.45, 0.95, 1.1])
-                                with col_d1:
-                                    drilldown_mode = st.radio(
-                                        "🔎 Drilldown Zona & Kecamatan:",
-                                        [
-                                            "Periode ▸ Zona",
-                                            "Periode ▸ Zona ▸ Kecamatan",
-                                            "Destination (Cabang ▸ Zona ▸ Kecamatan)",
-                                        ],
-                                        index=0,
-                                        horizontal=True,
-                                        key=f"drill_{block_key}_{active_mode}",
-                                    )
-                                with col_d2:
-                                    pay_type_opt = st.radio(
-                                        "💳 Type Kiriman:",
-                                        ["All", "Non COD", "COD"],
-                                        index=0,
-                                        horizontal=True,
-                                        key=f"pay_{block_key}_{active_mode}",
-                                    )
-                                with col_d3:
-                                    svc_rute_opt = st.radio(
-                                        "🚚 Service:",
-                                        ["All", "YES", "CTC"],
+                                        ["All", "YES", "CTC", "REG", "JTR (JTR & TRC)"],
                                         index=0,
                                         horizontal=True,
                                         key=f"svc_{block_key}_{active_mode}",
@@ -3095,18 +3072,26 @@ try:
                             accent_formula_c = (
                                 PALETTE["blue"] if not IS_DARK else PALETTE["cyan"]
                             )
-                            if active_mode == "RUNSHEET_ENTRY":
-                                kpi_info_html = (
-                                    "🎯 <b>Target KPI SLA Runsheet (TGL_ENTRY ➔ 1st Runsheet = MIN[DATE_1ST_ATTEMPT, DATE_RUNSHEET]):</b><br>"
-                                    "&bull; <b>Service YES &amp; CTC:</b> Target <b>100% di H+0</b> dari Tanggal Transaksi (<code>TGL_ENTRY</code>)<br>"
-                                    f"<span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB yang sudah <code>1st Runsheet</code> s/d H+ terkait) &divide; "
-                                    "(Seluruh kiriman <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
+                            if active_mode in ("RUNSHEET_ENTRY", "RUNSHEET_INBOUND"):
+                                basis_col_label = (
+                                    "Tanggal Transaksi (<code>TGL_ENTRY</code>)"
+                                    if active_mode == "RUNSHEET_ENTRY"
+                                    else "<code>Last_Inbound</code>"
                                 )
-                            elif active_mode == "RUNSHEET_INBOUND":
+                                if svc_rute_opt in ("YES", "CTC"):
+                                    target_desc = f"<b>Service {svc_rute_opt}:</b> Target <b>100% di H+0</b> dari {basis_col_label}"
+                                elif svc_rute_opt == "REG":
+                                    target_desc = f"<b>Service REG:</b> Target <b>100% di H+1</b> dari {basis_col_label}"
+                                elif svc_rute_opt == "JTR (JTR & TRC)":
+                                    target_desc = f"<b>Service JTR &amp; TRC:</b> Target <b>100% di H+1</b> dari {basis_col_label}"
+                                else:
+                                    target_desc = (
+                                        f"<b>Service YES &amp; CTC:</b> Target <b>100% di H+0</b> dari {basis_col_label} &nbsp;|&nbsp; "
+                                        f"<b>Service REG, JTR &amp; TRC:</b> Target <b>100% di H+1</b> dari {basis_col_label}"
+                                    )
                                 kpi_info_html = (
-                                    "🎯 <b>Target KPI SLA Runsheet (Last_Inbound ➔ 1st Runsheet = MIN[DATE_1ST_ATTEMPT, DATE_RUNSHEET]):</b><br>"
-                                    "&bull; <b>Service REG:</b> Target <b>100% di H+1</b> dari <code>Last_Inbound</code> &nbsp;|&nbsp; "
-                                    "<b>Service JTR &amp; TRC:</b> Target <b>100% di H+1</b> dari <code>Last_Inbound</code><br>"
+                                    f"🎯 <b>Target KPI SLA Runsheet ({active_base_ts} ➔ 1st Runsheet = MIN[DATE_1ST_ATTEMPT, DATE_RUNSHEET]):</b><br>"
+                                    f"&bull; {target_desc}<br>"
                                     f"<span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB yang sudah <code>1st Runsheet</code> s/d H+ terkait) &divide; "
                                     "(Seluruh kiriman <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
                                 )
@@ -3416,6 +3401,7 @@ try:
                                             z_ref,
                                             pay_type_opt,
                                             svc_group_key,
+                                            svc_rute_opt,
                                         )
                                         bg_c, fg_c = evaluate_kpi_cell_style(
                                             val_num,
