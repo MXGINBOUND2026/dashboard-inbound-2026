@@ -88,7 +88,6 @@ JNE_LOGO_SRC = get_jne_logo_src(JNE_LOGO_FILE_ID)
 # SIDEBAR (SPACING RAPI & PRESISI)
 # =========================================================
 with st.sidebar:
-    # 1. Header Logo JNE + JNE MALANG (Tanpa Tahun 2026)
     st.markdown(
         f"""
         <div class="sb-top-brand">
@@ -99,7 +98,6 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
 
-    # 2. Segmented Theme Toggle (☀️ Light Mode | 🌙)
     with st.container(key="sb_theme_box"):
         t_col1, t_col2 = st.columns([1.45, 0.85], gap="small")
         with t_col1:
@@ -123,7 +121,6 @@ with st.sidebar:
                     st.session_state.ui_theme_mode = "Dark"
                     st.rerun()
 
-    # 3. Menu Navigasi Pill (Tanpa Bulatan Radio & Sejajar Presisi)
     with st.container(key="sb_nav_box"):
         if st.button(
             "📊\u00A0\u00A0Main Dashboard",
@@ -149,7 +146,6 @@ with st.sidebar:
                 st.session_state.active_menu_page = "Summary Exec"
                 st.rerun()
 
-    # 4. Keamanan Executive
     st.markdown(
         '<div class="sb-section-header">🔐 Keamanan Executive</div>',
         unsafe_allow_html=True,
@@ -161,7 +157,6 @@ with st.sidebar:
         key="summary_pass_input",
     )
 
-    # 5. Header Filter Data Dashboard
     st.markdown(
         '<div class="sb-section-header">🔍 Filter Data Dashboard</div>',
         unsafe_allow_html=True,
@@ -236,7 +231,6 @@ else:
 # =========================================================
 st.markdown(
     f"""<style>
-/* Canvas & Compact Top Spacing */
 [data-testid="stAppViewContainer"] {{
     background-color: {UI_THEME['app_bg']} !important;
     color: {UI_THEME['text_primary']};
@@ -275,7 +269,7 @@ header[data-testid="stHeader"] {{
     font-size: 13px !important;
 }}
 
-/* Top Brand Header (Logo JNE + JNE MALANG) */
+/* Top Brand Header */
 .sb-top-brand {{
     display: flex;
     align-items: center;
@@ -299,7 +293,6 @@ header[data-testid="stHeader"] {{
     white-space: nowrap;
 }}
 
-/* Section Header dengan Garis Pemisah & Jarak Simetris */
 .sb-section-header {{
     border-top: 1px solid {UI_THEME['card_border']};
     padding-top: 12px !important;
@@ -314,7 +307,6 @@ header[data-testid="stHeader"] {{
     line-height: 1.35;
 }}
 
-/* Spacing Input Password, Checkbox & Dropdowns in Sidebar */
 [data-testid="stSidebar"] [data-testid="stTextInput"] {{
     margin-bottom: 6px !important;
 }}
@@ -349,7 +341,6 @@ header[data-testid="stHeader"] {{
     border-radius: 8px !important;
 }}
 
-/* Clean White Input & Multiselect Styling */
 [data-testid="stTextInput"] div[data-baseweb="input"],
 [data-testid="stTextInput"] div[data-baseweb="base-input"],
 [data-testid="stTextInput"] input {{
@@ -379,7 +370,6 @@ header[data-testid="stHeader"] {{
     color: #FFFFFF !important;
 }}
 
-/* Segmented Capsule Track untuk Theme Switcher (☀️ Light Mode | 🌙) */
 .st-key-sb_theme_box {{
     margin-bottom: 8px !important;
 }}
@@ -432,7 +422,6 @@ header[data-testid="stHeader"] {{
     margin: 0 !important;
 }}
 
-/* Menu Navigasi Pill Buttons (Sejajar Vertikal & Rapat) */
 .st-key-sb_nav_box {{
     margin-bottom: 4px !important;
 }}
@@ -487,7 +476,6 @@ h1, h2, h3, h4, .stSubheader {{
     color: {UI_THEME['text_primary']} !important;
 }}
 
-/* 3D Bento Container for Charts & Blocks (Main Canvas Only) */
 section.main div[data-testid="stVerticalBlockBorderWrapper"] {{
     background: {UI_THEME['card_bg']} !important;
     border: 1px solid {UI_THEME['card_border']} !important;
@@ -501,7 +489,6 @@ section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     box-shadow: {UI_THEME['card_shadow_hover']} !important;
 }}
 
-/* Hero Header 3D Card */
 .hero-header {{
     background: {UI_THEME['card_bg']};
     border: 1px solid {UI_THEME['card_border']};
@@ -566,7 +553,6 @@ section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     box-shadow: 0 3px 10px rgba(96, 193, 229, 0.16);
 }}
 
-/* Marquee Ticker Card */
 @keyframes marquee {{
     0% {{ transform: translateX(100%); }}
     100% {{ transform: translateX(-100%); }}
@@ -592,7 +578,6 @@ section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     font-size: 13px;
 }}
 
-/* 3D Elevated KPI Cards */
 .kpi-card {{
     background: {UI_THEME['card_bg']};
     border: 1px solid {UI_THEME['card_border']};
@@ -653,7 +638,6 @@ section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     border-radius: 999px;
 }}
 
-/* Section Banner */
 .section-banner {{
     background: {UI_THEME['banner_bg']};
     border: 1px solid {UI_THEME['card_border']};
@@ -701,7 +685,6 @@ section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     box-shadow: 0 3px 10px rgba(27, 54, 93, 0.06);
 }}
 
-/* Expander 3D Card Styling */
 [data-testid="stExpander"] {{
     background: {UI_THEME['card_bg']} !important;
     border: 1px solid {UI_THEME['card_border']} !important;
@@ -716,7 +699,6 @@ section.main div[data-testid="stVerticalBlockBorderWrapper"]:hover {{
     font-weight: 700 !important;
 }}
 
-/* General Buttons (Main Canvas & Sidebar Action Buttons) */
 section.main .stButton > button[kind="secondary"],
 section.main .stDownloadButton > button,
 [data-testid="stSidebar"] [data-testid="stFormSubmitButton"] button,
@@ -783,7 +765,7 @@ H0_BUCKETS = [
 ]
 
 # =========================================================
-# KONFIGURASI TARGET KPI TERPUSAT (SESUAI TABEL STANDAR KPI)
+# KONFIGURASI TARGET KPI TERPUSAT (DELIVERED & 1ST RUNSHEET)
 # =========================================================
 KPI_TARGETS_CONFIG = {
     "REG": {
@@ -812,6 +794,9 @@ KPI_TARGETS_CONFIG = {
     },
     "CTC": {"H+0": 95.0, "H+1": 99.0},
     "YES": {"H+0": 95.0, "H+1": 99.0},
+    # Target SLA Runsheet (1st Runsheet)
+    "RUNSHEET_ENTRY": {"H+0": 100.0},
+    "RUNSHEET_INBOUND": {"H+1": 100.0},
 }
 
 EXEC_PASSWORD = (
@@ -966,7 +951,7 @@ def get_kpi_targets_for_row(mode, zona_code, pay_mode="Non COD", service_group="
     if z not in ("A", "B", "C"):
         z = "B"
 
-    if mode in ("CTC", "YES"):
+    if mode in ("CTC", "YES", "RUNSHEET_ENTRY", "RUNSHEET_INBOUND"):
         raw_t = KPI_TARGETS_CONFIG[mode]
     else:
         svc_key = "JTR" if service_group == "JTR" else "REG"
@@ -993,6 +978,14 @@ def get_final_milestone_info(
     if mode in ("CTC", "YES"):
         raw_t = KPI_TARGETS_CONFIG[mode]
         prefix = mode
+    elif mode == "RUNSHEET_ENTRY":
+        raw_t = KPI_TARGETS_CONFIG[mode]
+        prefix = "YES & CTC" if svc_display == "All" else svc_display
+    elif mode == "RUNSHEET_INBOUND":
+        raw_t = KPI_TARGETS_CONFIG[mode]
+        svc_lbl = "REG & JTR/TRC" if svc_display == "All" else svc_display
+        pay_lbl = f" {pay_mode}" if pay_mode in ("Non COD", "COD") else ""
+        prefix = f"{svc_lbl}{pay_lbl}"
     else:
         svc_key = "JTR" if service_group == "JTR" else "REG"
         pay_key = "COD" if pay_mode == "COD" else "Non COD"
@@ -1082,6 +1075,13 @@ try:
     has_new_schema = all(
         col in schema_cols
         for col in ["Type_Shipment", "lt_inbound_bucket", "lt_entry_bucket"]
+    )
+    has_runsheet_lt_schema = all(
+        col in schema_cols
+        for col in [
+            "lt_entry_1st_runsheet_bucket",
+            "lt_inbound_1st_runsheet_bucket",
+        ]
     )
 
     @st.cache_data(ttl=3600, show_spinner=False)
@@ -1183,9 +1183,7 @@ try:
     )
     default_start = default_end - datetime.timedelta(days=30)
 
-    # Lanjutan Komponen Sidebar (Filter Ringkas + Tombol Refresh di Bawah)
     with st.sidebar:
-        # Default Filter Rentang Tanggal TIDAK TERCENTANG (value=False)
         enable_date_filter = st.checkbox(
             "Aktifkan Filter Rentang Tanggal",
             value=False,
@@ -1352,10 +1350,10 @@ try:
         unsafe_allow_html=True,
     )
 
-    if not has_new_schema:
+    if not has_new_schema or not has_runsheet_lt_schema:
         st.warning(
-            "⚠️ File Parquet saat ini belum memiliki kolom `Type_Shipment` & `TGL_ENTRY`. "
-            "Jalankan ulang `convert_to_parquet.py` lalu klik **🔄 Refresh & Tarik Data Terbaru** di sidebar."
+            "⚠️ File Parquet saat ini belum memiliki kolom `DATE_1ST_ATTEMPT` / `lt_inbound_1st_runsheet_bucket`. "
+            "Jalankan ulang `convert_to_parquet_2.py` lalu klik **🔄 Refresh & Tarik Data Terbaru** di sidebar."
         )
 
     # =========================================================
@@ -2303,7 +2301,8 @@ try:
                 st.markdown("---")
 
                 # =========================================================
-                # GRAFIK SLA LEAD TIME (% RUNNING IN TOTAL) + KPI HIGHLIGHTS
+                # GRAFIK SLA RUNSHEET & LEAD TIME (% RUNNING IN TOTAL)
+                # + HIGHLIGHT CAPAIAN KPI LEAD TIME
                 # =========================================================
                 active_wk_label = (
                     "All Week"
@@ -2312,14 +2311,14 @@ try:
                 )
                 st.markdown(
                     render_section_banner(
-                        f"🎯 Lead Time SLA Delivery (% Running in Total vs Target KPI — Periode: {active_wk_label})"
+                        f"🎯 Lead Time SLA Runsheet &amp; Delivery (% Running in Total vs Target KPI — Periode: {active_wk_label})"
                     ),
                     unsafe_allow_html=True,
                 )
 
                 if not has_new_schema:
                     st.info(
-                        "Silakan perbarui file Parquet dengan `convert_to_parquet.py` terbaru untuk menampilkan 3 matriks Lead Time SLA (% Running in Total)."
+                        "Silakan perbarui file Parquet dengan `convert_to_parquet_2.py` terbaru untuk menampilkan matriks SLA Runsheet & Lead Time."
                     )
                 else:
                     col_hl_title, col_hl_zona = st.columns([2.1, 1.3])
@@ -2365,13 +2364,36 @@ try:
                     jtr_cond = "(UPPER(COALESCE(SERVICE, '')) LIKE '%JTR%' OR UPPER(COALESCE(SERVICE, '')) LIKE '%TRC%')"
                     ctc_cond = "UPPER(COALESCE(SERVICE, '')) LIKE '%CTC%'"
                     yes_cond = "UPPER(COALESCE(SERVICE, '')) LIKE '%YES%'"
+                    yes_ctc_cond = f"({ctc_cond} OR {yes_cond})"
                     succ_cond = "Status_Shipment = 'SUCCESS DELIVERY'"
                     ent_valid_sql = (
                         "TRY_STRPTIME(TGL_ENTRY, '%m/%d/%Y %H:%M') IS NOT NULL"
                     )
 
+                    if has_runsheet_lt_schema:
+                        runsheet_hl_cols_sql = f"""
+                            -- SLA Runsheet: YES & CTC (TGL_ENTRY -> 1st Runsheet, Target 100% H+0)
+                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_ctc_cond} THEN AWB END) AS rs_yes_ctc_tot,
+                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_ctc_cond} AND lt_entry_1st_runsheet_bucket IN ({h0_in_sql}) THEN AWB END) AS rs_yes_ctc_h0,
+
+                            -- SLA Runsheet: REG (Last_Inbound -> 1st Runsheet, Target 100% H+1)
+                            COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} THEN AWB END) AS rs_reg_tot,
+                            COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} AND lt_inbound_1st_runsheet_bucket IN ({h1_in_sql}) THEN AWB END) AS rs_reg_h1,
+
+                            -- SLA Runsheet: JTR & TRC (Last_Inbound -> 1st Runsheet, Target 100% H+1)
+                            COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {jtr_cond} THEN AWB END) AS rs_jtr_tot,
+                            COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {jtr_cond} AND lt_inbound_1st_runsheet_bucket IN ({h1_in_sql}) THEN AWB END) AS rs_jtr_h1,
+                        """
+                    else:
+                        runsheet_hl_cols_sql = """
+                            0 AS rs_yes_ctc_tot, 0 AS rs_yes_ctc_h0,
+                            0 AS rs_reg_tot, 0 AS rs_reg_h1,
+                            0 AS rs_jtr_tot, 0 AS rs_jtr_h1,
+                        """
+
                     hl_query = f"""
                         SELECT
+                            {runsheet_hl_cols_sql}
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} AND payment_type = 'Non COD' THEN AWB END) AS reg_ncod_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h0_in_sql}) THEN AWB END) AS reg_ncod_h0,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {succ_cond} AND {reg_cond} AND payment_type = 'Non COD' AND lt_inbound_bucket IN ({h1_in_sql}) THEN AWB END) AS reg_ncod_h1,
@@ -2574,6 +2596,37 @@ try:
                                 value_color=val_c,
                             )
 
+                        # Baris 0: 3 Card Summary SLA Runsheet (1st Runsheet) sesuai Parameter
+                        rs_c1, rs_c2, rs_c3 = st.columns(3)
+                        rs_c1.markdown(
+                            build_hl_card_html(
+                                "SLA Runsheet YES & CTC",
+                                "H+0 dari Entry",
+                                calc_pct("rs_yes_ctc_h0", "rs_yes_ctc_tot"),
+                                100.0,
+                            ),
+                            unsafe_allow_html=True,
+                        )
+                        rs_c2.markdown(
+                            build_hl_card_html(
+                                "SLA Runsheet REG",
+                                "H+1 dari Inbound",
+                                calc_pct("rs_reg_h1", "rs_reg_tot"),
+                                100.0,
+                            ),
+                            unsafe_allow_html=True,
+                        )
+                        rs_c3.markdown(
+                            build_hl_card_html(
+                                "SLA Runsheet JTR & TRC",
+                                "H+1 dari Inbound",
+                                calc_pct("rs_jtr_h1", "rs_jtr_tot"),
+                                100.0,
+                            ),
+                            unsafe_allow_html=True,
+                        )
+
+                        # Baris 1: Delivery REG
                         r1_c1, r1_c2, r1_c3, r1_c4 = st.columns(4)
                         r1_c1.markdown(
                             build_hl_card_html(
@@ -2612,6 +2665,7 @@ try:
                             unsafe_allow_html=True,
                         )
 
+                        # Baris 2: Delivery JTR & TRC
                         r2_c1, r2_c2, r2_c3, r2_c4 = st.columns(4)
                         r2_c1.markdown(
                             build_hl_card_html(
@@ -2650,6 +2704,7 @@ try:
                             unsafe_allow_html=True,
                         )
 
+                        # Baris 3: Delivery CTC & YES
                         r3_c1, r3_c2, r3_c3, r3_c4 = st.columns(4)
                         r3_c1.markdown(
                             build_hl_card_html(
@@ -2684,6 +2739,10 @@ try:
 
                     st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
+                    # =========================================================
+                    # FUNGSI RENDER BLOCK MATRIX (% RUNNING IN TOTAL)
+                    # MENDUKUNG SLA RUNSHEET (1ST RUNSHEET) & SLA DELIVERY
+                    # =========================================================
                     def render_running_total_sla_block(
                         block_key,
                         section_title,
@@ -2692,8 +2751,38 @@ try:
                         bucket_col,
                         service_filter_sql,
                         default_expanded=True,
+                        is_runsheet_sla=False,
                     ):
                         with st.expander(section_title, expanded=default_expanded):
+                            active_mode = mode
+                            active_base_ts = base_ts_col
+                            active_bucket_col = bucket_col
+                            active_svc_filter = service_filter_sql
+                            rs_param_choice = None
+
+                            # Jika blok SLA Runsheet, tampilkan 2 pilihan parameter sesuai ketentuan
+                            if is_runsheet_sla:
+                                rs_param_choice = st.radio(
+                                    "⚙️ Pilih Parameter Dasar Perhitungan 1st Runsheet:",
+                                    [
+                                        "1. Tanggal Transaksi (TGL_ENTRY) ➔ 1st Runsheet [YES & CTC | Target 100% H+0]",
+                                        "2. Tanggal Last_Inbound ➔ 1st Runsheet [REG, JTR & TRC | Target 100% H+1]",
+                                    ],
+                                    index=1,
+                                    horizontal=True,
+                                    key=f"rs_param_{block_key}",
+                                )
+                                if rs_param_choice.startswith("1."):
+                                    active_mode = "RUNSHEET_ENTRY"
+                                    active_base_ts = "TGL_ENTRY"
+                                    active_bucket_col = "lt_entry_1st_runsheet_bucket"
+                                    active_svc_filter = "(UPPER(COALESCE(SERVICE, '')) LIKE '%YES%' OR UPPER(COALESCE(SERVICE, '')) LIKE '%CTC%')"
+                                else:
+                                    active_mode = "RUNSHEET_INBOUND"
+                                    active_base_ts = "Last_Inbound"
+                                    active_bucket_col = "lt_inbound_1st_runsheet_bucket"
+                                    active_svc_filter = ""
+
                             col_p1, col_p2 = st.columns([1.3, 1.7])
                             with col_p1:
                                 period_granularity = st.radio(
@@ -2705,10 +2794,10 @@ try:
                                     ],
                                     index=1,
                                     horizontal=True,
-                                    key=f"gran_{block_key}",
+                                    key=f"gran_{block_key}_{active_mode}",
                                 )
 
-                            if mode == "INBOUND":
+                            if active_mode == "INBOUND":
                                 col_d1, col_d2, col_d3 = st.columns([1.45, 0.95, 1.1])
                                 with col_d1:
                                     drilldown_mode = st.radio(
@@ -2720,7 +2809,7 @@ try:
                                         ],
                                         index=0,
                                         horizontal=True,
-                                        key=f"drill_{block_key}",
+                                        key=f"drill_{block_key}_{active_mode}",
                                     )
                                 with col_d2:
                                     pay_type_opt = st.radio(
@@ -2728,7 +2817,7 @@ try:
                                         ["Non COD", "COD", "All"],
                                         index=0,
                                         horizontal=True,
-                                        key=f"pay_{block_key}",
+                                        key=f"pay_{block_key}_{active_mode}",
                                     )
                                 with col_d3:
                                     svc_rute_opt = st.radio(
@@ -2736,7 +2825,67 @@ try:
                                         ["REG", "JTR (JTR & TRC)", "All"],
                                         index=0,
                                         horizontal=True,
-                                        key=f"svc_{block_key}",
+                                        key=f"svc_{block_key}_{active_mode}",
+                                    )
+                            elif active_mode == "RUNSHEET_INBOUND":
+                                col_d1, col_d2, col_d3 = st.columns([1.45, 0.95, 1.1])
+                                with col_d1:
+                                    drilldown_mode = st.radio(
+                                        "🔎 Drilldown Zona & Kecamatan:",
+                                        [
+                                            "Periode ▸ Zona",
+                                            "Periode ▸ Zona ▸ Kecamatan",
+                                            "Destination (Cabang ▸ Zona ▸ Kecamatan)",
+                                        ],
+                                        index=0,
+                                        horizontal=True,
+                                        key=f"drill_{block_key}_{active_mode}",
+                                    )
+                                with col_d2:
+                                    pay_type_opt = st.radio(
+                                        "💳 Type Kiriman:",
+                                        ["All", "Non COD", "COD"],
+                                        index=0,
+                                        horizontal=True,
+                                        key=f"pay_{block_key}_{active_mode}",
+                                    )
+                                with col_d3:
+                                    svc_rute_opt = st.radio(
+                                        "🚚 Service:",
+                                        ["All", "REG", "JTR (JTR & TRC)"],
+                                        index=0,
+                                        horizontal=True,
+                                        key=f"svc_{block_key}_{active_mode}",
+                                    )
+                            elif active_mode == "RUNSHEET_ENTRY":
+                                col_d1, col_d2, col_d3 = st.columns([1.45, 0.95, 1.1])
+                                with col_d1:
+                                    drilldown_mode = st.radio(
+                                        "🔎 Drilldown Zona & Kecamatan:",
+                                        [
+                                            "Periode ▸ Zona",
+                                            "Periode ▸ Zona ▸ Kecamatan",
+                                            "Destination (Cabang ▸ Zona ▸ Kecamatan)",
+                                        ],
+                                        index=0,
+                                        horizontal=True,
+                                        key=f"drill_{block_key}_{active_mode}",
+                                    )
+                                with col_d2:
+                                    pay_type_opt = st.radio(
+                                        "💳 Type Kiriman:",
+                                        ["All", "Non COD", "COD"],
+                                        index=0,
+                                        horizontal=True,
+                                        key=f"pay_{block_key}_{active_mode}",
+                                    )
+                                with col_d3:
+                                    svc_rute_opt = st.radio(
+                                        "🚚 Service:",
+                                        ["All", "YES", "CTC"],
+                                        index=0,
+                                        horizontal=True,
+                                        key=f"svc_{block_key}_{active_mode}",
                                     )
                             else:
                                 drilldown_mode = st.radio(
@@ -2748,7 +2897,7 @@ try:
                                     ],
                                     index=0,
                                     horizontal=True,
-                                    key=f"drill_{block_key}",
+                                    key=f"drill_{block_key}_{active_mode}",
                                 )
                                 pay_type_opt = "All"
                                 svc_rute_opt = "All"
@@ -2762,9 +2911,13 @@ try:
                                 "Last_Inbound IS NOT NULL AND Last_Inbound != '-'",
                                 "TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') IS NOT NULL",
                             ]
-                            if service_filter_sql:
-                                extra_clauses.append(service_filter_sql)
-                            if mode == "INBOUND":
+                            if active_svc_filter:
+                                extra_clauses.append(active_svc_filter)
+                            if active_mode in (
+                                "INBOUND",
+                                "RUNSHEET_INBOUND",
+                                "RUNSHEET_ENTRY",
+                            ):
                                 if pay_type_opt in ("Non COD", "COD"):
                                     extra_clauses.append(
                                         f"payment_type = '{pay_type_opt}'"
@@ -2777,9 +2930,17 @@ try:
                                     extra_clauses.append(
                                         "(UPPER(COALESCE(SERVICE, '')) LIKE '%JTR%' OR UPPER(COALESCE(SERVICE, '')) LIKE '%TRC%')"
                                     )
+                                elif svc_rute_opt == "YES":
+                                    extra_clauses.append(
+                                        "UPPER(COALESCE(SERVICE, '')) LIKE '%YES%'"
+                                    )
+                                elif svc_rute_opt == "CTC":
+                                    extra_clauses.append(
+                                        "UPPER(COALESCE(SERVICE, '')) LIKE '%CTC%'"
+                                    )
 
                             extra_sql = " AND ".join(extra_clauses)
-                            ts_expr = f"TRY_STRPTIME({base_ts_col}, '%m/%d/%Y %H:%M')"
+                            ts_expr = f"TRY_STRPTIME({active_base_ts}, '%m/%d/%Y %H:%M')"
 
                             if period_granularity == "Tanggal (Daily)":
                                 p_label_sql = f"CONCAT(CAST(CAST(EXTRACT(DAY FROM {ts_expr}) AS INTEGER) AS STRING), ' - ', STRFTIME({ts_expr}, '%b'))"
@@ -2797,6 +2958,21 @@ try:
                                 period_col_header = "MONTH"
                                 msel_label = "🗓️ Pilih Month (Default: 3 Month Terakhir | Kosongkan = All):"
 
+                            if is_runsheet_sla:
+                                bucket_case_sql = f"""
+                                    CASE 
+                                        WHEN {active_bucket_col} IS NOT NULL THEN {active_bucket_col}
+                                        ELSE 'NOT_RUNSHEET'
+                                    END
+                                """
+                            else:
+                                bucket_case_sql = f"""
+                                    CASE 
+                                        WHEN Status_Shipment = 'SUCCESS DELIVERY' AND {active_bucket_col} IS NOT NULL THEN {active_bucket_col}
+                                        ELSE 'NOT_DELIVERED'
+                                    END
+                                """
+
                             df_lt = run_query(
                                 f"""
                                 SELECT 
@@ -2805,10 +2981,7 @@ try:
                                     COALESCE(NULLIF(TRIM(Cabang), ''), 'Unknown') AS cabang_name,
                                     UPPER(TRIM(COALESCE(Zona, 'UNKNOWN'))) AS zona_code,
                                     COALESCE(NULLIF(TRIM(Kecamatan), ''), 'Unknown') AS kecamatan_name,
-                                    CASE 
-                                        WHEN Status_Shipment = 'SUCCESS DELIVERY' AND {bucket_col} IS NOT NULL THEN {bucket_col}
-                                        ELSE 'NOT_DELIVERED'
-                                    END AS lt_bucket,
+                                    {bucket_case_sql} AS lt_bucket,
                                     COUNT(DISTINCT AWB) AS awb_cnt
                                 FROM v_inbound
                                 {where_sql}
@@ -2838,7 +3011,7 @@ try:
                                 else period_opt_list
                             )
 
-                            msel_key = f"msel_{block_key}_{period_granularity}"
+                            msel_key = f"msel_{block_key}_{active_mode}_{period_granularity}"
                             if msel_key not in st.session_state:
                                 st.session_state[msel_key] = default_3_periods
                             elif len(st.session_state[msel_key]) > 0:
@@ -2876,7 +3049,7 @@ try:
                                         default=[],
                                         format_func=lambda z: f"Zona {z}",
                                         placeholder="Semua Zona (A, B, C)",
-                                        key=f"dz_{block_key}",
+                                        key=f"dz_{block_key}_{active_mode}",
                                     )
                                 if sel_drill_zona:
                                     df_lt = df_lt[
@@ -2892,7 +3065,7 @@ try:
                                         options=avail_kec_opts,
                                         default=[],
                                         placeholder="Semua Kecamatan (Klik untuk pilih beberapa)",
-                                        key=f"dk_{block_key}",
+                                        key=f"dk_{block_key}_{active_mode}",
                                     )
                                 if sel_drill_kec:
                                     df_lt = df_lt[
@@ -2905,11 +3078,29 @@ try:
                                 )
                                 return
 
-                            denom_note = (
-                                f"<br><span style='color:{PALETTE['blue'] if not IS_DARK else PALETTE['cyan']};'>📐 <b>Rumus:</b> (Akumulasi AWB <code>SUCCESS DELIVERY</code> s/d H+ terkait) &divide; "
-                                "(Total AWB <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
+                            accent_formula_c = (
+                                PALETTE["blue"] if not IS_DARK else PALETTE["cyan"]
                             )
-                            if mode == "INBOUND":
+                            if active_mode == "RUNSHEET_ENTRY":
+                                kpi_info_html = (
+                                    "🎯 <b>Target KPI SLA Runsheet (TGL_ENTRY ➔ 1st Runsheet = MIN[DATE_1ST_ATTEMPT, DATE_RUNSHEET]):</b><br>"
+                                    "&bull; <b>Service YES &amp; CTC:</b> Target <b>100% di H+0</b> dari Tanggal Transaksi (<code>TGL_ENTRY</code>)<br>"
+                                    f"<span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB yang sudah <code>1st Runsheet</code> s/d H+ terkait) &divide; "
+                                    "(Seluruh kiriman <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
+                                )
+                            elif active_mode == "RUNSHEET_INBOUND":
+                                kpi_info_html = (
+                                    "🎯 <b>Target KPI SLA Runsheet (Last_Inbound ➔ 1st Runsheet = MIN[DATE_1ST_ATTEMPT, DATE_RUNSHEET]):</b><br>"
+                                    "&bull; <b>Service REG:</b> Target <b>100% di H+1</b> dari <code>Last_Inbound</code> &nbsp;|&nbsp; "
+                                    "<b>Service JTR &amp; TRC:</b> Target <b>100% di H+1</b> dari <code>Last_Inbound</code><br>"
+                                    f"<span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB yang sudah <code>1st Runsheet</code> s/d H+ terkait) &divide; "
+                                    "(Seluruh kiriman <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
+                                )
+                            elif active_mode == "INBOUND":
+                                denom_note = (
+                                    f"<br><span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB <code>SUCCESS DELIVERY</code> s/d H+ terkait) &divide; "
+                                    "(Total AWB <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
+                                )
                                 if svc_group_key == "JTR":
                                     kpi_info_html = (
                                         "🎯 <b>Target KPI Service JTR (JTR &amp; TRC) — Latest Inbound - Delivered:</b><br>"
@@ -2929,17 +3120,19 @@ try:
                                         "Zona B &amp; C (<b>H+2: 90%</b>, <b>H+4: 95%</b>)"
                                         + denom_note
                                     )
-                            elif mode == "CTC":
+                            elif active_mode == "CTC":
                                 kpi_info_html = (
                                     "🎯 <b>Target KPI Entry/Handover - Delivered [CTC = Intracity]:</b> "
                                     "All Type Kiriman &amp; All Zone &rarr; <b>H+0: 95%</b> &nbsp;|&nbsp; <b>H+1: 99%</b>"
-                                    + denom_note
+                                    f"<br><span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB <code>SUCCESS DELIVERY</code> s/d H+ terkait) &divide; "
+                                    "(Total AWB <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
                                 )
                             else:
                                 kpi_info_html = (
                                     "🎯 <b>Target KPI Entry/Handover - Delivered [Service YES]:</b> "
                                     "All Type Kiriman &amp; All Zone &rarr; <b>H+0: 95%</b> &nbsp;|&nbsp; <b>H+1: 99%</b>"
-                                    + denom_note
+                                    f"<br><span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB <code>SUCCESS DELIVERY</code> s/d H+ terkait) &divide; "
+                                    "(Total AWB <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
                                 )
 
                             st.markdown(
@@ -3205,7 +3398,10 @@ try:
                                             else pct_str
                                         )
                                         targets_map = get_kpi_targets_for_row(
-                                            mode, z_ref, pay_type_opt, svc_group_key
+                                            active_mode,
+                                            z_ref,
+                                            pay_type_opt,
+                                            svc_group_key,
                                         )
                                         bg_c, fg_c = evaluate_kpi_cell_style(
                                             val_num,
@@ -3298,7 +3494,7 @@ try:
 
                                 m_bucket, m_target, leg_lbl = (
                                     get_final_milestone_info(
-                                        mode=mode,
+                                        mode=active_mode,
                                         zona_code=z_code,
                                         pay_mode=pay_type_opt,
                                         service_group=svc_group_key,
@@ -3395,9 +3591,20 @@ try:
                                             bgcolor="rgba(96, 193, 229, 0.15)",
                                         )
 
+                                    chart_title_txt = (
+                                        "<b>📈 Progress 1st Runsheet Rate</b>"
+                                        if is_runsheet_sla
+                                        else "<b>📈 Progress Success Rate</b>"
+                                    )
+                                    y_axis_title_txt = (
+                                        "% Progress 1st Runsheet"
+                                        if is_runsheet_sla
+                                        else "% Progress Success Rate"
+                                    )
+
                                     fig_curve.update_layout(
                                         title=dict(
-                                            text="<b>📈 Progress Success Rate</b>",
+                                            text=chart_title_txt,
                                             x=0,
                                             font=dict(
                                                 size=15,
@@ -3406,7 +3613,7 @@ try:
                                         ),
                                         xaxis=xaxis_cfg,
                                         yaxis=dict(
-                                            title="% Progress Success Rate",
+                                            title=y_axis_title_txt,
                                             range=[0, 107],
                                             showgrid=True,
                                             gridcolor=UI_THEME["grid_color"],
@@ -3453,14 +3660,37 @@ try:
                             st.download_button(
                                 label=f"📥 Download CSV {section_title.split('—')[0].strip()}",
                                 data=export_df.to_csv(index=False).encode("utf-8"),
-                                file_name=f"SLA_Running_Total_{block_key}_{svc_group_key}.csv",
+                                file_name=f"SLA_Running_Total_{block_key}_{active_mode}_{svc_group_key}.csv",
                                 mime="text/csv",
-                                key=f"dl_{block_key}",
+                                key=f"dl_{block_key}_{active_mode}",
                             )
 
+                    # 1. SLA RUNSHEET (DITEMPATKAN DI ATAS / SEBELUM SLA LEAD TIME DELIVERY)
+                    if has_runsheet_lt_schema:
+                        render_running_total_sla_block(
+                            block_key="sla_runsheet_1st",
+                            section_title="📊 1. SLA Runsheet (% Running in Total): 1st Runsheet Performance (Pembagi: Inbound TRANSACTION)",
+                            mode="RUNSHEET_INBOUND",
+                            base_ts_col="Last_Inbound",
+                            bucket_col="lt_inbound_1st_runsheet_bucket",
+                            service_filter_sql="",
+                            default_expanded=True,
+                            is_runsheet_sla=True,
+                        )
+                    else:
+                        with st.expander(
+                            "📊 1. SLA Runsheet (% Running in Total): 1st Runsheet Performance (Pembagi: Inbound TRANSACTION)",
+                            expanded=True,
+                        ):
+                            st.info(
+                                "Kolom `lt_entry_1st_runsheet_bucket` & `lt_inbound_1st_runsheet_bucket` belum tersedia di file Parquet saat ini. "
+                                "Silakan jalankan ulang `convert_to_parquet_2.py` lalu klik **🔄 Refresh & Tarik Data Terbaru** di sidebar."
+                            )
+
+                    # 2. Grafik Utama Delivery: Latest Inbound -> TGL_UPDATE_STATUS_POD (REG vs JTR/TRC)
                     render_running_total_sla_block(
                         block_key="inbound_delivered",
-                        section_title="📊 1. SLA Lead Time: Latest Inbound - Delivered (REG vs JTR/TRC | Pembagi: Inbound TRANSACTION)",
+                        section_title="📊 2. SLA Lead Time: Latest Inbound - Delivered (REG vs JTR/TRC | Pembagi: Inbound TRANSACTION)",
                         mode="INBOUND",
                         base_ts_col="Last_Inbound",
                         bucket_col="lt_inbound_bucket",
@@ -3468,9 +3698,10 @@ try:
                         default_expanded=True,
                     )
 
+                    # 3. Grafik Khusus CTC (Intracity): TGL_ENTRY -> TGL_UPDATE_STATUS_POD
                     render_running_total_sla_block(
                         block_key="ctc_entry_delivered",
-                        section_title="📊 2. SLA Lead Time CTC (Intracity): TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
+                        section_title="📊 3. SLA Lead Time CTC (Intracity): TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
                         mode="CTC",
                         base_ts_col="TGL_ENTRY",
                         bucket_col="lt_entry_bucket",
@@ -3478,9 +3709,10 @@ try:
                         default_expanded=True,
                     )
 
+                    # 4. Grafik Khusus YES: TGL_ENTRY -> TGL_UPDATE_STATUS_POD
                     render_running_total_sla_block(
                         block_key="yes_entry_delivered",
-                        section_title="📊 3. SLA Lead Time YES: TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
+                        section_title="📊 4. SLA Lead Time YES: TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
                         mode="YES",
                         base_ts_col="TGL_ENTRY",
                         bucket_col="lt_entry_bucket",
@@ -4154,7 +4386,7 @@ try:
                     )
 
                 with st.expander(
-                    "📊 4. Matrix Infografis UnRunsheet Per Cabang", expanded=False
+                    "📊 5. Matrix Infografis UnRunsheet Per Cabang", expanded=False
                 ):
                     df_unrun = run_query(
                         f"SELECT Cabang, aging_group, COUNT(DISTINCT AWB) AS total_awb FROM v_inbound {where_sql} AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA') GROUP BY Cabang, aging_group"
@@ -4167,7 +4399,7 @@ try:
                     )
 
                 with st.expander(
-                    "📊 5. Matrix Infografis Success UnHRS Per Cabang", expanded=False
+                    "📊 6. Matrix Infografis Success UnHRS Per Cabang", expanded=False
                 ):
                     df_succ = run_query(
                         f"SELECT Cabang, wus_aging_group AS aging_group, COUNT(DISTINCT AWB) AS total_awb FROM v_inbound {where_sql} {week_clause} AND Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER') AND (HRS = 'UnHRS' OR HRS = '-' OR HRS IS NULL) AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' GROUP BY Cabang, wus_aging_group"
@@ -4180,7 +4412,7 @@ try:
                     )
 
                 with st.expander(
-                    "📊 6. Matrix Infografis Undel UnHRS Per Cabang", expanded=False
+                    "📊 7. Matrix Infografis Undel UnHRS Per Cabang", expanded=False
                 ):
                     df_undel = run_query(
                         f"SELECT Cabang, wus_aging_group AS aging_group, COUNT(DISTINCT AWB) AS total_awb FROM v_inbound {where_sql} {week_clause} AND Status_Shipment = 'UNDELIVERY' AND (HRS = 'UnHRS' OR HRS = '-' OR HRS IS NULL) AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' GROUP BY Cabang, wus_aging_group"
