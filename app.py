@@ -2359,7 +2359,7 @@ try:
                     else:
                         wk_int = int(selected_week_opt)
                         hl_inb_week_sql = f"EXTRACT(WEEK FROM TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M')) = {wk_int}"
-                        hl_ent_week_sql = f"EXTRACT(WEEK FROM TRY_STRPTIME(TGL_ENTRY, '%m/%d/%Y %H:%M')) = {wk_int}"
+                        hl_ent_week_sql = hl_inb_week_sql
 
                     h0_in_sql = "'H+0 jam 00:00-12:00', 'H+0 jam 12:01-17:00', 'H+0 jam 17:01-23:59'"
                     h1_in_sql = f"{h0_in_sql}, 'H+1'"
@@ -2931,7 +2931,8 @@ try:
                                     )
 
                             extra_sql = " AND ".join(extra_clauses)
-                            ts_expr = f"TRY_STRPTIME({active_base_ts}, '%m/%d/%Y %H:%M')"
+                            # Parameter Periode (Tanggal, Week, Month) SELALU mengacu pada Last_Inbound (tanggal kedatangan)
+                            ts_expr = "TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M')"
 
                             if period_granularity == "Tanggal (Daily)":
                                 p_label_sql = f"CONCAT(CAST(CAST(EXTRACT(DAY FROM {ts_expr}) AS INTEGER) AS STRING), ' - ', STRFTIME({ts_expr}, '%b'))"
