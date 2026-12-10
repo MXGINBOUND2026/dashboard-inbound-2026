@@ -225,13 +225,27 @@ con.register("user_id_tbl", df_user_id)
 
 csv_pattern = os.path.join(TEMP_CSV_DIR, "**", "*.csv")
 
+# Cek apakah kolom DATE_1ST_ATTEMPT tersedia di CSV sumber
+raw_csv_cols = (
+    con.execute(
+        f"DESCRIBE SELECT * FROM read_csv_auto('{csv_pattern}', ignore_errors=true, union_by_name=true)"
+    )
+    .fetchdf()["column_name"]
+    .tolist()
+)
+date_1st_attempt_select = (
+    "main.DATE_1ST_ATTEMPT"
+    if "DATE_1ST_ATTEMPT" in raw_csv_cols
+    else "CAST(NULL AS VARCHAR) AS DATE_1ST_ATTEMPT"
+)
+
 query_duckdb = f"""
     COPY (
         WITH raw AS (
             SELECT 
                 main.AWB, main.SERVICE, main.DEST, main.CODING, main.WUS_REMARKS, main.WUS_OUTGOING_CODE,
-                main.STATUS_POD, main.RUNSHEET_NO, main.PRA_RUNSHEET_NO, main.DATE_RUNSHEET, main.AWB_CANCEL,
-                main.CONNOTE_RETURN_RT, main.CONNOTE_RETURN_RF, main.INBOUND_MANIFEST, main.INBOUND_MANIFEST_DATE,
+                main.STATUS_POD, main.RUNSHEET_NO, main.PRA_RUNSHEET_NO, main.DATE_RUNSHEET, {date_1st_attempt_select},
+                main.AWB_CANCEL, main.CONNOTE_RETURN_RT, main.CONNOTE_RETURN_RF, main.INBOUND_MANIFEST, main.INBOUND_MANIFEST_DATE,
                 main.USER_IM, main.HVO_NO, main.HVO_DATE, main.HVO_HUB_NAME, main.HVI_NO, main.HVI_DATE,
                 main.HVO_HUB_DESTINATION_NAME, main.MANIFEST_INBOUND_SUBAGEN_NO, main.MANIFEST_INBOUND_SUBAGEN_DATE,
                 main.MTI_USER, main.MANIFEST_TRANSIT_SUBAGEN_NO, main.MANIFEST_TRANSIT_SUBAGEN_DATE, main.MTS_USER,
@@ -251,6 +265,7 @@ query_duckdb = f"""
                 {build_ts_parse_sql('MANIFEST_TRANSIT_SUBAGEN_DATE', 'dt_mts')},
                 {build_ts_parse_sql('TRANSIT_MANIFEST_DATE', 'dt_tm')},
                 {build_ts_parse_sql('DATE_RUNSHEET', 'dt_run')},
+                {build_ts_parse_sql('DATE_1ST_ATTEMPT', 'dt_1st_attempt')},
                 {build_ts_parse_sql('OUTBOUND_MANIFEST_DATE', 'dt_ob')},
                 {build_ts_parse_sql('TGL_UPDATE_STATUS_POD', 'dt_update_pod')},
                 {build_ts_parse_sql('TGL_ENTRY', 'dt_entry')},
@@ -264,6 +279,10 @@ query_duckdb = f"""
         ),
         joined_loc AS (
             SELECT p.*,
+                CASE
+                    WHEN p.dt_1st_attempt IS NOT NULL AND p.dt_run IS NOT NULL THEN LEAST(p.dt_1st_attempt, p.dt_run)
+                    ELSE COALESCE(p.dt_1st_attempt, p.dt_run)
+                END AS dt_first_runsheet,
                 u_im.USER_ZONE_NAME AS IM_LOCATION,
                 u_mts.USER_ZONE_NAME AS MTS_LOCATION,
                 u_mti.USER_ZONE_NAME AS MTI_LOCATION,
@@ -352,6 +371,9 @@ query_duckdb = f"""
             COALESCE(w.WUS_REMARKS, '-') AS WUS_REMARKS,
             COALESCE(STRFTIME(w.dt_entry, '%m/%d/%Y %H:%M'), '-') AS TGL_ENTRY,
             COALESCE(STRFTIME(w.valid_inbound_date, '%m/%d/%Y %H:%M'), '-') AS Last_Inbound,
+            COALESCE(STRFTIME(w.dt_run, '%m/%d/%Y %H:%M'), '-') AS DATE_RUNSHEET,
+            COALESCE(STRFTIME(w.dt_1st_attempt, '%m/%d/%Y %H:%M'), '-') AS DATE_1ST_ATTEMPT,
+            COALESCE(STRFTIME(w.dt_first_runsheet, '%m/%d/%Y %H:%M'), '-') AS FIRST_RUNSHEET_DATE,
             COALESCE(STRFTIME(w.dt_update_pod, '%m/%d/%Y %H:%M'), '-') AS TGL_UPDATE_STATUS_POD,
             COALESCE(STRFTIME(w.dt_wus, '%m/%d/%Y %H:%M'), '-') AS WUS_DATE,
             COALESCE(w.BILNOTE_AMOUNT, 0) AS BILNOTE_AMOUNT,
@@ -449,6 +471,8 @@ query_duckdb = f"""
             END AS hrs_aging_group,
             {build_leadtime_bucket_sql('w.valid_inbound_date', 'w.dt_update_pod', 'lt_inbound_bucket')},
             {build_leadtime_bucket_sql('w.dt_entry', 'w.dt_update_pod', 'lt_entry_bucket')},
+            {build_leadtime_bucket_sql('w.dt_entry', 'w.dt_first_runsheet', 'lt_entry_1st_runsheet_bucket')},
+            {build_leadtime_bucket_sql('w.valid_inbound_date', 'w.dt_first_runsheet', 'lt_inbound_1st_runsheet_bucket')},
             CASE WHEN w.dt_update_pod IS NOT NULL THEN EXTRACT(WEEK FROM w.dt_update_pod) ELSE NULL END AS pod_week_num,
             w.TGL_TARIK_REPORT
         FROM processed w
