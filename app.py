@@ -3091,7 +3091,7 @@ try:
                                         f"<b>Service REG, JTR &amp; TRC:</b> Target <b>100% di H+1</b> dari {basis_col_label}"
                                     )
                                 kpi_info_html = (
-                                    f"🎯 <b>Target KPI SLA Runsheet ({active_base_ts} ➔ 1st Runsheet = MIN[DATE_1ST_ATTEMPT, DATE_RUNSHEET]):</b><br>"
+                                    f"🎯 <b>Target KPI SLA Runsheet ({active_base_ts} ➔ 1st Runsheet):</b><br>"
                                     f"&bull; {target_desc}<br>"
                                     f"<span style='color:{accent_formula_c};'>📐 <b>Rumus:</b> (Akumulasi AWB yang sudah <code>1st Runsheet</code> s/d H+ terkait) &divide; "
                                     "(Seluruh kiriman <code>Type_Shipment = TRANSACTION</code> yang sudah memiliki <code>Last_Inbound</code>)</span>"
@@ -3670,7 +3670,7 @@ try:
                     if has_runsheet_lt_schema:
                         render_running_total_sla_block(
                             block_key="sla_runsheet_1st",
-                            section_title="📊 1. SLA Runsheet (% Running in Total): 1st Runsheet Performance (Pembagi: Inbound TRANSACTION)",
+                            section_title="📊 1. SLA Runsheet (% Running in Total): 1st Runsheet Performance",
                             mode="RUNSHEET_INBOUND",
                             base_ts_col="Last_Inbound",
                             bucket_col="lt_inbound_1st_runsheet_bucket",
@@ -3680,7 +3680,7 @@ try:
                         )
                     else:
                         with st.expander(
-                            "📊 1. SLA Runsheet (% Running in Total): 1st Runsheet Performance (Pembagi: Inbound TRANSACTION)",
+                            "📊 1. SLA Runsheet (% Running in Total): 1st Runsheet Performance",
                             expanded=True,
                         ):
                             st.info(
@@ -3691,7 +3691,7 @@ try:
                     # 2. Grafik Utama Delivery: Latest Inbound -> TGL_UPDATE_STATUS_POD (REG vs JTR/TRC)
                     render_running_total_sla_block(
                         block_key="inbound_delivered",
-                        section_title="📊 2. SLA Lead Time: Latest Inbound - Delivered (REG vs JTR/TRC | Pembagi: Inbound TRANSACTION)",
+                        section_title="📊 2. SLA Lead Time: Latest Inbound - Delivered (REG vs JTR/TRC)",
                         mode="INBOUND",
                         base_ts_col="Last_Inbound",
                         bucket_col="lt_inbound_bucket",
@@ -3702,7 +3702,7 @@ try:
                     # 3. Grafik Khusus CTC (Intracity): TGL_ENTRY -> TGL_UPDATE_STATUS_POD
                     render_running_total_sla_block(
                         block_key="ctc_entry_delivered",
-                        section_title="📊 3. SLA Lead Time CTC (Intracity): TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
+                        section_title="📊 3. SLA Lead Time CTC (Intracity): TGL_ENTRY - Delivered",
                         mode="CTC",
                         base_ts_col="TGL_ENTRY",
                         bucket_col="lt_entry_bucket",
@@ -3713,7 +3713,7 @@ try:
                     # 4. Grafik Khusus YES: TGL_ENTRY -> TGL_UPDATE_STATUS_POD
                     render_running_total_sla_block(
                         block_key="yes_entry_delivered",
-                        section_title="📊 4. SLA Lead Time YES: TGL_ENTRY - Delivered (Pembagi: Inbound TRANSACTION)",
+                        section_title="📊 4. SLA Lead Time YES: TGL_ENTRY - Delivered",
                         mode="YES",
                         base_ts_col="TGL_ENTRY",
                         bucket_col="lt_entry_bucket",
