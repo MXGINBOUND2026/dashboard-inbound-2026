@@ -2651,7 +2651,7 @@ try:
                         r1_c1, r1_c2, r1_c3, r1_c4 = st.columns(4)
                         r1_c1.markdown(
                             build_hl_card_html(
-                                "REG Non COD",
+                                "Success Rate REG Non COD",
                                 reg_ncod_m1[0],
                                 reg_ncod_m1[1],
                                 reg_ncod_m1[2],
@@ -2660,7 +2660,7 @@ try:
                         )
                         r1_c2.markdown(
                             build_hl_card_html(
-                                "REG Non COD",
+                                "Success Rate REG Non COD",
                                 reg_ncod_m2[0],
                                 reg_ncod_m2[1],
                                 reg_ncod_m2[2],
@@ -2669,7 +2669,7 @@ try:
                         )
                         r1_c3.markdown(
                             build_hl_card_html(
-                                "REG COD",
+                                "Success Rate REG COD",
                                 reg_cod_m1[0],
                                 reg_cod_m1[1],
                                 reg_cod_m1[2],
@@ -2678,7 +2678,7 @@ try:
                         )
                         r1_c4.markdown(
                             build_hl_card_html(
-                                "REG COD",
+                                "Success Rate REG COD",
                                 reg_cod_m2[0],
                                 reg_cod_m2[1],
                                 reg_cod_m2[2],
@@ -2690,7 +2690,7 @@ try:
                         r2_c1, r2_c2, r2_c3, r2_c4 = st.columns(4)
                         r2_c1.markdown(
                             build_hl_card_html(
-                                "JTR Non COD",
+                                "Success Rate JTR Non COD",
                                 jtr_ncod_m1[0],
                                 jtr_ncod_m1[1],
                                 jtr_ncod_m1[2],
@@ -2699,7 +2699,7 @@ try:
                         )
                         r2_c2.markdown(
                             build_hl_card_html(
-                                "JTR Non COD",
+                                "Success Rate JTR Non COD",
                                 jtr_ncod_m2[0],
                                 jtr_ncod_m2[1],
                                 jtr_ncod_m2[2],
@@ -2708,7 +2708,7 @@ try:
                         )
                         r2_c3.markdown(
                             build_hl_card_html(
-                                "JTR COD",
+                                "Success Rate JTR COD",
                                 jtr_cod_m1[0],
                                 jtr_cod_m1[1],
                                 jtr_cod_m1[2],
@@ -2717,7 +2717,7 @@ try:
                         )
                         r2_c4.markdown(
                             build_hl_card_html(
-                                "JTR COD",
+                                "Success Rate JTR COD",
                                 jtr_cod_m2[0],
                                 jtr_cod_m2[1],
                                 jtr_cod_m2[2],
@@ -2729,7 +2729,7 @@ try:
                         r3_c1, r3_c2, r3_c3, r3_c4 = st.columns(4)
                         r3_c1.markdown(
                             build_hl_card_html(
-                                "CTC Intracity",
+                                "Success Rate CTC Intracity",
                                 "H+0",
                                 calc_pct("ctc_h0", "ctc_tot"),
                                 95.0,
@@ -2738,7 +2738,7 @@ try:
                         )
                         r3_c2.markdown(
                             build_hl_card_html(
-                                "CTC Intracity",
+                                "Success Rate CTC Intracity",
                                 "H+1",
                                 calc_pct("ctc_h1", "ctc_tot"),
                                 99.0,
