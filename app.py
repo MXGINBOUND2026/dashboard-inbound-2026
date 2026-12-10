@@ -1001,9 +1001,10 @@ def get_final_milestone_info(
         pay_lbl = pay_mode if pay_mode in ("Non COD", "COD") else "All"
         prefix = f"{svc_lbl} {pay_lbl}"
 
-    last_bucket = list(raw_t.keys())[-1]
-    last_target = float(raw_t[last_bucket])
-    legend_name = f"{prefix}: Zona {z} {last_bucket}:{int(last_target)}%"
+    last_bucket_label = list(raw_t.keys())[-1]
+    last_target = float(raw_t[last_bucket_label])
+    legend_name = f"{prefix}: Zona {z} {last_bucket_label}:{int(last_target)}%"
+    last_bucket = "H+0 jam 17:01-23:59" if last_bucket_label == "H+0" else last_bucket_label
     return last_bucket, last_target, legend_name
 
 
@@ -1368,11 +1369,16 @@ try:
     # =========================================================
     if active_menu == "Main Dashboard":
         with st.spinner("⏳ Memuat Main Dashboard..."):
+            unrunsheet_status_clause = (
+                ""
+                if chosen_status
+                else "AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')"
+            )
+
             top_kec_df = run_query(
                 f"""
                 SELECT Kecamatan, COUNT(DISTINCT AWB) as total 
-                FROM v_inbound {where_sql} 
-                AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')
+                FROM v_inbound {where_sql} {unrunsheet_status_clause}
                 GROUP BY Kecamatan ORDER BY total DESC LIMIT 5
                 """
             )
@@ -1625,11 +1631,7 @@ try:
                     ),
                     unsafe_allow_html=True,
                 )
-                unrunsheet_status_clause = (
-                    ""
-                    if chosen_status
-                    else "AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')"
-                )
+
 
                 df_aging = run_query(
                     f"""
@@ -1684,8 +1686,7 @@ try:
                             SELECT 
                                 UPPER(TRIM(Zona)) AS zona_code,
                                 COUNT(DISTINCT AWB) AS total_awb
-                            FROM v_inbound {where_sql}
-                            AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')
+                            FROM v_inbound {where_sql} {unrunsheet_status_clause}
                             AND UPPER(TRIM(Zona)) IN ('A', 'B', 'C')
                             GROUP BY 1
                             """
@@ -2181,7 +2182,7 @@ try:
                 avail_weeks_df = run_query(
                     f"""
                     SELECT DISTINCT wk_num FROM (
-                        SELECT pod_week_num AS wk_num FROM v_inbound {where_sql} AND pod_week_num IS NOT NULL
+                        SELECT TRY_CAST(pod_week_num AS INTEGER) AS wk_num FROM v_inbound {where_sql} AND TRY_CAST(pod_week_num AS INTEGER) IS NOT NULL
                         UNION
                         SELECT CAST(EXTRACT(WEEK FROM TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M')) AS INTEGER) AS wk_num
                         FROM v_inbound {where_sql} AND TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') IS NOT NULL
@@ -2359,7 +2360,7 @@ try:
                     else:
                         wk_int = int(selected_week_opt)
                         hl_inb_week_sql = f"EXTRACT(WEEK FROM TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M')) = {wk_int}"
-                        hl_ent_week_sql = hl_inb_week_sql
+                        hl_ent_week_sql = f"EXTRACT(WEEK FROM COALESCE(TRY_STRPTIME(TGL_ENTRY, '%m/%d/%Y %H:%M'), TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M'))) = {wk_int}"
 
                     h0_in_sql = "'H+0 jam 00:00-12:00', 'H+0 jam 12:01-17:00', 'H+0 jam 17:01-23:59'"
                     h1_in_sql = f"{h0_in_sql}, 'H+1'"
@@ -3305,7 +3306,7 @@ try:
                                 unsafe_allow_html=True,
                             )
 
-                            vol_col_header = "Vol Inbound"
+                            vol_col_header = "Vol Transaksi" if active_mode == "RUNSHEET_ENTRY" else "Vol Inbound"
                             table_headers = (
                                 [first_col_header, vol_col_header]
                                 + LT_RUNNING_BUCKETS
@@ -3550,7 +3551,7 @@ try:
                                             f"<b>{leg_lbl}</b><br>"
                                             "Periode: %{x}<br>"
                                             f"Capaian {m_bucket}: <b>%{{y:.2f}}%</b><br>"
-                                            "Inbound Shipment: %{customdata:,} AWB<extra></extra>"
+                                            f"{'Transaksi Shipment' if active_mode == 'RUNSHEET_ENTRY' else 'Inbound Shipment'}: %{{customdata:,}} AWB<extra></extra>"
                                         ),
                                     )
                                 )
