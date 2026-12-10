@@ -2372,21 +2372,26 @@ try:
 
                     if has_runsheet_lt_schema:
                         runsheet_hl_cols_sql = f"""
-                            -- SLA Runsheet: YES & CTC (TGL_ENTRY -> 1st Runsheet, Target 100% H+0)
-                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_ctc_cond} THEN AWB END) AS rs_yes_ctc_tot,
-                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_ctc_cond} AND lt_entry_1st_runsheet_bucket IN ({h0_in_sql}) THEN AWB END) AS rs_yes_ctc_h0,
+                            -- 1. SLA Runsheet: YES (TGL_ENTRY -> 1st Runsheet, Target 100% H+0)
+                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_cond} THEN AWB END) AS rs_yes_tot,
+                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {yes_cond} AND lt_entry_1st_runsheet_bucket IN ({h0_in_sql}) THEN AWB END) AS rs_yes_h0,
 
-                            -- SLA Runsheet: REG (Last_Inbound -> 1st Runsheet, Target 100% H+1)
+                            -- 2. SLA Runsheet: CTC (TGL_ENTRY -> 1st Runsheet, Target 100% H+0)
+                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {ctc_cond} THEN AWB END) AS rs_ctc_tot,
+                            COUNT(DISTINCT CASE WHEN {hl_ent_week_sql} AND {ent_valid_sql} AND {ctc_cond} AND lt_entry_1st_runsheet_bucket IN ({h0_in_sql}) THEN AWB END) AS rs_ctc_h0,
+
+                            -- 3. SLA Runsheet: REG (Last_Inbound -> 1st Runsheet, Target 100% H+1)
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} THEN AWB END) AS rs_reg_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {reg_cond} AND lt_inbound_1st_runsheet_bucket IN ({h1_in_sql}) THEN AWB END) AS rs_reg_h1,
 
-                            -- SLA Runsheet: JTR & TRC (Last_Inbound -> 1st Runsheet, Target 100% H+1)
+                            -- 4. SLA Runsheet: JTR & TRC (Last_Inbound -> 1st Runsheet, Target 100% H+1)
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {jtr_cond} THEN AWB END) AS rs_jtr_tot,
                             COUNT(DISTINCT CASE WHEN {hl_inb_week_sql} AND {jtr_cond} AND lt_inbound_1st_runsheet_bucket IN ({h1_in_sql}) THEN AWB END) AS rs_jtr_h1,
                         """
                     else:
                         runsheet_hl_cols_sql = """
-                            0 AS rs_yes_ctc_tot, 0 AS rs_yes_ctc_h0,
+                            0 AS rs_yes_tot, 0 AS rs_yes_h0,
+                            0 AS rs_ctc_tot, 0 AS rs_ctc_h0,
                             0 AS rs_reg_tot, 0 AS rs_reg_h1,
                             0 AS rs_jtr_tot, 0 AS rs_jtr_h1,
                         """
@@ -2596,18 +2601,27 @@ try:
                                 value_color=val_c,
                             )
 
-                        # Baris 0: 3 Card Summary SLA Runsheet (1st Runsheet) sesuai Parameter
-                        rs_c1, rs_c2, rs_c3 = st.columns(3)
+                        # Baris 0: 4 Card Summary SLA Runsheet (1st Runsheet) — YES & CTC Dipisah
+                        rs_c1, rs_c2, rs_c3, rs_c4 = st.columns(4)
                         rs_c1.markdown(
                             build_hl_card_html(
-                                "SLA Runsheet YES & CTC",
+                                "SLA Runsheet YES",
                                 "H+0 dari Entry",
-                                calc_pct("rs_yes_ctc_h0", "rs_yes_ctc_tot"),
+                                calc_pct("rs_yes_h0", "rs_yes_tot"),
                                 100.0,
                             ),
                             unsafe_allow_html=True,
                         )
                         rs_c2.markdown(
+                            build_hl_card_html(
+                                "SLA Runsheet CTC",
+                                "H+0 dari Entry",
+                                calc_pct("rs_ctc_h0", "rs_ctc_tot"),
+                                100.0,
+                            ),
+                            unsafe_allow_html=True,
+                        )
+                        rs_c3.markdown(
                             build_hl_card_html(
                                 "SLA Runsheet REG",
                                 "H+1 dari Inbound",
@@ -2616,7 +2630,7 @@ try:
                             ),
                             unsafe_allow_html=True,
                         )
-                        rs_c3.markdown(
+                        rs_c4.markdown(
                             build_hl_card_html(
                                 "SLA Runsheet JTR & TRC",
                                 "H+1 dari Inbound",
