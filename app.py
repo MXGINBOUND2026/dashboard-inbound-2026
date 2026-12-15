@@ -1254,6 +1254,13 @@ try:
                 if has_new_schema
                 else []
             )
+            service_group_options = ["YES", "CTC", "REG", "JTR", "TRC", "CML"]
+            chosen_service_group = st.multiselect(
+                "Filter Group Service",
+                service_group_options,
+                placeholder="Filter Group Service",
+                label_visibility="collapsed",
+            )
 
             submit_filter = st.form_submit_button(
                 "🚀 Terapkan Filter", use_container_width=True
@@ -1281,6 +1288,15 @@ try:
         ]
         return f"{column_name} IN ({', '.join(formatted_items)})"
 
+    def build_service_group_clause(selected_groups):
+        if not selected_groups:
+            return None
+        conditions = []
+        for grp in selected_groups:
+            clean_grp = str(grp).strip().upper().replace("'", "''")
+            conditions.append(f"UPPER(COALESCE(SERVICE, '')) LIKE '%{clean_grp}%'")
+        return f"({' OR '.join(conditions)})"
+
     where_clauses_general = []
     if date_range and isinstance(date_range, tuple) and len(date_range) == 2:
         start_d, end_d = date_range
@@ -1300,6 +1316,8 @@ try:
         where_clauses_general.append(build_in_clause("HRS", chosen_hrs))
     if chosen_type and has_new_schema:
         where_clauses_general.append(build_in_clause("Type_Shipment", chosen_type))
+    if chosen_service_group:
+        where_clauses_general.append(build_service_group_clause(chosen_service_group))
 
     where_clauses_full = list(where_clauses_general)
     if chosen_status:
