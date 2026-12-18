@@ -1335,27 +1335,29 @@ try:
             conditions.append(f"UPPER(COALESCE(SERVICE, '')) LIKE '%{clean_grp}%'")
         return f"({' OR '.join(conditions)})"
 
-    where_clauses_general = []
+    where_clauses_general_no_goods = []
     if date_range and isinstance(date_range, tuple) and len(date_range) == 2:
         start_d, end_d = date_range
-        where_clauses_general.append(
+        where_clauses_general_no_goods.append(
             f"CAST(TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') AS DATE) BETWEEN '{start_d}' AND '{end_d}'"
         )
 
     if chosen_loc:
-        where_clauses_general.append(build_in_clause("LAST_LOCATION", chosen_loc))
+        where_clauses_general_no_goods.append(build_in_clause("LAST_LOCATION", chosen_loc))
     if chosen_cabang:
-        where_clauses_general.append(build_in_clause("Cabang", chosen_cabang))
+        where_clauses_general_no_goods.append(build_in_clause("Cabang", chosen_cabang))
     if chosen_zona:
-        where_clauses_general.append(build_in_clause("Zona", chosen_zona))
+        where_clauses_general_no_goods.append(build_in_clause("Zona", chosen_zona))
     if chosen_kecamatan:
-        where_clauses_general.append(build_in_clause("Kecamatan", chosen_kecamatan))
+        where_clauses_general_no_goods.append(build_in_clause("Kecamatan", chosen_kecamatan))
     if chosen_hrs:
-        where_clauses_general.append(build_in_clause("HRS", chosen_hrs))
+        where_clauses_general_no_goods.append(build_in_clause("HRS", chosen_hrs))
     if chosen_type and has_new_schema:
-        where_clauses_general.append(build_in_clause("Type_Shipment", chosen_type))
+        where_clauses_general_no_goods.append(build_in_clause("Type_Shipment", chosen_type))
     if chosen_service_group:
-        where_clauses_general.append(build_service_group_clause(chosen_service_group))
+        where_clauses_general_no_goods.append(build_service_group_clause(chosen_service_group))
+
+    where_clauses_general = list(where_clauses_general_no_goods)
     if chosen_goods_category and has_goods_descr:
         formatted_goods = ", ".join(
             [f"'{str(g).replace(chr(39), chr(39)*2)}'" for g in chosen_goods_category]
@@ -1363,12 +1365,20 @@ try:
         where_clauses_general.append(f"({GOODS_CATEGORY_SQL}) IN ({formatted_goods})")
 
     where_clauses_full = list(where_clauses_general)
+    where_clauses_full_no_goods = list(where_clauses_general_no_goods)
     if chosen_status:
-        where_clauses_full.append(build_in_clause("Status_Shipment", chosen_status))
+        status_in = build_in_clause("Status_Shipment", chosen_status)
+        where_clauses_full.append(status_in)
+        where_clauses_full_no_goods.append(status_in)
 
     where_sql = (
         "WHERE " + " AND ".join(where_clauses_full)
         if where_clauses_full
+        else "WHERE 1=1"
+    )
+    where_sql_no_goods = (
+        "WHERE " + " AND ".join(where_clauses_full_no_goods)
+        if where_clauses_full_no_goods
         else "WHERE 1=1"
     )
     where_sql_trend = (
@@ -4308,6 +4318,22 @@ try:
                         "Jalankan ulang `convert_to_parquet_v2.py` lalu klik **🔄 Refresh & Tarik Data Terbaru** di sidebar untuk menampilkan analisis jenis isi kiriman."
                     )
                 else:
+                    df_goods_total_all = run_query(
+                        f"""
+                        SELECT COUNT(DISTINCT AWB) AS total_awb_all
+                        FROM v_inbound
+                        {where_sql_no_goods} {week_clause}
+                          AND Last_Inbound IS NOT NULL
+                          AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
+                          AND TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') IS NOT NULL
+                        """
+                    )
+                    total_goods_awb = (
+                        int(df_goods_total_all.iloc[0]["total_awb_all"] or 0)
+                        if not df_goods_total_all.empty
+                        else 0
+                    )
+
                     df_goods_cat = run_query(
                         f"""
                         SELECT
@@ -4315,13 +4341,15 @@ try:
                             COUNT(DISTINCT AWB) AS jumlah_awb
                         FROM v_inbound
                         {where_sql} {week_clause}
+                          AND Last_Inbound IS NOT NULL
+                          AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
+                          AND TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') IS NOT NULL
                         GROUP BY 1
                         ORDER BY jumlah_awb DESC
                         """
                     )
 
-                    if not df_goods_cat.empty:
-                        total_goods_awb = int(df_goods_cat["jumlah_awb"].sum())
+                    if not df_goods_cat.empty and total_goods_awb > 0:
                         df_goods_cat["persentase"] = (
                             df_goods_cat["jumlah_awb"] / total_goods_awb * 100.0
                         ).round(2)
@@ -4495,6 +4523,21 @@ try:
                                 g_sort_expr = f"STRFTIME({g_date_expr}, '%Y-%m')"
                                 g_period_select = f"STRFTIME({g_date_expr}, '%b %Y') AS periode, {g_sort_expr} AS sort_key"
 
+                            df_goods_denom = run_query(
+                                f"""
+                                SELECT
+                                    {g_period_select},
+                                    COUNT(DISTINCT AWB) AS total_periode
+                                FROM v_inbound
+                                {where_sql_no_goods} {week_clause}
+                                  AND Last_Inbound IS NOT NULL
+                                  AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
+                                  AND {g_date_expr} IS NOT NULL
+                                  AND EXTRACT(YEAR FROM {g_date_expr}) = 2026
+                                GROUP BY 1, 2
+                                """
+                            )
+
                             df_goods_trend = run_query(
                                 f"""
                                 SELECT
@@ -4503,6 +4546,8 @@ try:
                                     COUNT(DISTINCT AWB) AS jumlah_awb
                                 FROM v_inbound
                                 {where_sql} {week_clause}
+                                  AND Last_Inbound IS NOT NULL
+                                  AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
                                   AND {g_date_expr} IS NOT NULL
                                   AND EXTRACT(YEAR FROM {g_date_expr}) = 2026
                                 GROUP BY 1, 2, 3
@@ -4510,15 +4555,17 @@ try:
                                 """
                             )
 
-                            if not df_goods_trend.empty:
-                                df_goods_trend["total_periode"] = df_goods_trend.groupby(
-                                    "periode"
-                                )["jumlah_awb"].transform("sum")
+                            if not df_goods_trend.empty and not df_goods_denom.empty:
+                                df_goods_trend = df_goods_trend.merge(
+                                    df_goods_denom[["periode", "total_periode"]],
+                                    on="periode",
+                                    how="left",
+                                )
                                 df_goods_trend["persentase"] = (
                                     df_goods_trend["jumlah_awb"]
-                                    / df_goods_trend["total_periode"]
+                                    / df_goods_trend["total_periode"].replace(0, pd.NA)
                                     * 100.0
-                                ).round(2)
+                                ).fillna(0).round(2)
 
                                 g_periods_ordered = (
                                     df_goods_trend[["periode", "sort_key"]]
