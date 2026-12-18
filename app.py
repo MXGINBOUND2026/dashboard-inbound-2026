@@ -799,6 +799,23 @@ KPI_TARGETS_CONFIG = {
     "RUNSHEET_INBOUND": {"H+1": 100.0},
 }
 
+# =========================================================
+# KLASIFIKASI KATEGORI ISI KIRIMAN (GOODS_DESCR)
+# =========================================================
+GOODS_CATEGORY_SQL = """
+CASE
+    WHEN GOODS_DESCR IS NULL OR TRIM(CAST(GOODS_DESCR AS VARCHAR)) IN ('', '-', '.', '0') THEN 'Lain-lain'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'DOCUMENT|DOKUMEN|DOC |^DOC$|SURAT|INVOICE|FAKTUR|KONTRAK|SERTIFIKAT|IJAZAH|PASPOR|PASSPORT|KTP|KK |STNK|BPKB|BUKU TABUNGAN|CEK|GIRO|KARTU KREDIT|ATM |DB NASABAH|ISSUE-|FILE|MAP |BERKAS|ARSIP|PAPER|RESI') THEN 'Dokumen'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'PAKAIAN|BAJU|KAOS|KEMEJA|BLOUSE|CELANA|JEANS|ROK|GAMIS|DRESS|JAKET|HOODIE|SWEATER|CARDIGAN|COAT|BLAZER|ROMPI|VEST|PIYAMA|DASTER|SWEATPANTS|LEGGING|JOGGER|SHORTS|KOLOR|DALAMAN|UNDERWEAR|BRA |BH |CD |BOXER|SINGLET|TUNIK|MUKENA|SARUNG|HIJAB|JILBAB|KERUDUNG|PASHMINA|KHIMAR|SEPATU|SANDAL|SLIPPER|SNEAKERS|BOOTS|HEELS|APPAREL|FASHION|CLOTHING|GARMENT|OUTFIT|SETELAN|ATASAN|BAWAHAN|OUTER|BUSANA|SERAGAM|JERSEY|BATIK|KNIT') THEN 'Pakaian'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'MAKANAN|MINUMAN|SNACK|KERIPIK|KRIPIK|KERUPUK|KRUPUK|BISKUIT|BISCUIT|ROTI|BREAD|KUE|CAKE|COOKIES|COKLAT|CHOCOLATE|PERMEN|CANDY|GULA|KOPI|COFFEE|TEH |TEA |SUSU|MILK|FORMULA|MADU|HONEY|SIRUP|SYRUP|JUS |JUICE|SARI |AIR MINERAL|SODA|MIE |NOODLE|RAMEN|PASTA|SPAGHETTI|BERAS|TEPUNG|FLOUR|BAKING|BUMBU|SAUS|SAUCE|KECAP|SAMBAL|MINYAK GORENG|MARGARIN|MENTEGA|BUTTER|KEJU|CHEESE|SELAI|KACANG|ALMOND|KURMA|BUAH|SAYUR|DAGING|AYAM|IKAN|SEAFOOD|FROZEN|SOSIS|NUGGET|BAKSO|ABON|RENDANG|DENDENG|TELUR|CEREAL|SEREAL|OAT|GRANOLA|WAFER|JELLY|PUDING|ES KRIM|ICE CREAM|KALDU|GARAM|MERICA|LADA|REMPAH|MPASI|BUBUR BAYI|CEMILAN|JAJAN|OLEH-OLEH|PANGAN|SEMBAKO|GROCERY|FOOD|DRINK|BEVERAGE|MATCHA|LATTE|CAPPUCCINO') THEN 'Makanan & Minuman'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'KOSMETIK|COSMETIC|SKINCARE|SKIN CARE|MAKEUP|MAKE UP|SUNSCREEN|SUNBLOCK|SPF|SERUM|TONER|MOISTURIZER|PELEMBAB|CREAM|KRIM|LOTION|BODY LOTION|SABUN|SOAP|SHAMPOO|SAMPO|CONDITIONER|MASKER WAJAH|SHEET MASK|LIPSTIK|LIPSTICK|LIP CREAM|LIP TINT|LIP BALM|LIP GLOSS|BEDAK|POWDER|FOUNDATION|CUSHION|CONCEALER|BLUSH|EYESHADOW|EYELINER|MASCARA|PENSIL ALIS|EYEBROW|PARFUM|PERFUME|EAU DE|FRAGRANCE|BODY MIST|DEODORANT|ROLL ON|MICELLAR|CLEANSER|FACIAL|SCRUB|PEELING|LULUR|ESSENCE|AMPOULE|POMADE|HAIR OIL|HAIR TONIC|HAIR MASK|CAT RAMBUT|PEWARNA RAMBUT|KUTEK|NAIL POLISH|PASTA GIGI|ODOL|MOUTHWASH|OBAT KUMUR|BODY WASH|SHOWER GEL|HAND CREAM|HAND SOAP|GLOW|WHITENING|ACNE|JERAWAT|ANTI AGING|BEAUTY|KAPAS WAJAH|BRUSH MAKEUP|SPONS MAKEUP') THEN 'Kosmetik'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'HANDPHONE|HP |SMARTPHONE|IPHONE|SAMSUNG|XIAOMI|OPPO|VIVO|REALME|LAPTOP|NOTEBOOK|KOMPUTER|PC |MONITOR|KEYBOARD|MOUSE|PRINTER|SCANNER|TV |TELEVISI|LED TV|SMART TV|AUDIO|SPEAKER|HEADSET|EARPHONE|TWS|AIRPODS|CHARGER|ADAPTOR|ADAPTER|KABEL DATA|POWERBANK|POWER BANK|BATERAI|BATTERY|KAMERA|CAMERA|CCTV|ROUTER|MODEM|WIFI|KIPAS|FAN |PENDINGIN|AC |AIR CONDITIONER|KULKAS|LEMARI ES|MESIN CUCI|BLENDER|MIXER|RICE COOKER|PENANAK NASI|MAGIC COM|OVEN|MICROWAVE|AIR FRYER|TOASTER|DISPENSER|SETRIKA|VACUUM|VACUM|HAIR DRYER|CATOKAN|LAMPU|BOHLAM|LED |SENTER|LISTRIK|STOP KONTAK|SAKLAR|STABILIZER|UPS|MESIN JAHIT|BOR |GERINDA|SOLDER|ELEKTRONIK|ELECTRONIC|GADGET|TABLET|IPAD|SMARTWATCH|FLASHDISK|FLASHDRIVE|SSD|HARDDISK|MOTHERBOARD|PROCESSOR|VGA|MICROPHONE|PROYEKTOR|PROJECTOR|KALKULATOR|TIMBANGAN DIGITAL|POMPA AIR|WATER HEATER|KOMPOR LISTRIK|KOMPOR INDUKSI|HUMIDIFIER|DIFFUSER|PURIFIER') THEN 'Elektronik'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'FURNITURE|LEMARI|KABINET|KURSI|BANGKU|MEJA|RAK |KASUR|MATRAS|BANTAL|GULING|SPREI|BEDCOVER|SELIMUT|KARPET|TIKAR|KESET|TIRAI|GORDEN|WALLPAPER|STIKER DINDING|DEKORASI|PERABOT|RUMAH TANGGA|PERLENGKAPAN DAPUR|PERANGKAT DAPUR|PERALATAN DAPUR|DAPUR|PANCI|WAJAN|TEFLON|KUALI|PIRING|MANGKOK|MANGKUK|GELAS|CANGKIR|MUG|TUMBLER|BOTOL MINUM|TERMOS|SENDOK|GARPU|PISAU|TALENAN|TEMPAT PENYIMPANAN|TOPLES|LUNCH BOX|KOTAK MAKAN|KERANJANG|LAUNDRY|ORGANIZER|BOX |CONTAINER|EMBER|GAYUNG|BASKOM|SAPU|PEL |MOP |SIKAT|KEMOCENG|TEMPAT SAMPAH|TISU|TISSUE|DETERGEN|DETERJEN|PEWANGI|PEMBERSIH|CAIRAN CUCI|JEMURAN|TALI JEMURAN|HANGER|GANTUNGAN BAJU|PENJEPIT|PAPAN SETRIKA|HANDUK|KAMAR MANDI|KAMAR TIDUR|SHOWER|KRAN|SELANG|GALON|DUPA|PENGUSIR NYAMUK|KAMPER|PENGHARUM RUANGAN|LILIN|ASBAK|VAS BUNGA|JAM DINDING|CERMIN|KACA|PINTU|JENDELA|GEMBOK|KUNCI|PERAWATAN RUMAH|PERALATAN MAKAN|KOMPOR GAS|REGULATOR|GAS ') THEN 'Peralatan Rumah Tangga'
+    WHEN REGEXP_MATCHES(UPPER(CAST(GOODS_DESCR AS VARCHAR)), 'AKSESORIS|AKSESORI|ACCESSORIES|ACCESSORY|CINCIN|KALUNG|GELANG|ANTING|BROS|PERHIASAN|JEWELRY|EMAS|PERAK|TITANIUM|JAM TANGAN|WATCH|KACAMATA|SUNGLASSES|TOPI|CAP |HAT |SYAL|SCARF|IKAT PINGGANG|BELT|GESPER|DASI|DOMPET|WALLET|CARD HOLDER|TAS |BAG |RANSEL|BACKPACK|SLING BAG|TOTE BAG|CLUTCH|POUCH|KOPER|LUGGAGE|GANTUNGAN KUNCI|KEYCHAIN|BANDO|JEPIT RAMBUT|IKAT RAMBUT|SCRUNCHIE|PITA|CASING|CASE HP|SOFTCASE|HARDCASE|TEMPERED GLASS|ANTI GORES|SCREEN GUARD|STRAP|TALI JAM|TALI HP|LANYARD|PHONE HOLDER|STAND HP|RING LIGHT|TONGSIS|TRIPOD|SARUNG TANGAN|KAOS KAKI|SOCKS|MANSET|CIPUT|PIN |EMBLEM|BADGE|STIKER|STICKER|DECAL|GANTUNGAN') THEN 'Aksesoris'
+    ELSE 'Lain-lain'
+END
+"""
+
 EXEC_PASSWORD = (
     st.secrets.get("SUMMARY_EXEC_PASS", "MXG125")
     if hasattr(st, "secrets")
@@ -1091,6 +1108,7 @@ try:
             "lt_inbound_1st_runsheet_bucket",
         ]
     )
+    has_goods_descr = "GOODS_DESCR" in schema_cols
 
     @st.cache_data(ttl=3600, show_spinner=False)
     def get_filter_options(schema_ready):
@@ -4246,6 +4264,197 @@ try:
                     st.info(
                         "Tidak ada data produktivitas cabang pada kombinasi filter yang dipilih."
                     )
+
+                st.markdown("---")
+
+                # =========================================================
+                # ANALISIS JENIS ISI KIRIMAN (GOODS_DESCR)
+                # =========================================================
+                st.markdown(
+                    render_section_banner(
+                        "📦 Analisis Jenis Isi Kiriman (Berdasarkan GOODS_DESCR)"
+                    ),
+                    unsafe_allow_html=True,
+                )
+
+                if not has_goods_descr:
+                    st.info(
+                        "ℹ️ Kolom `GOODS_DESCR` belum tersedia di file Parquet saat ini. "
+                        "Jalankan ulang `convert_to_parquet_v2.py` lalu klik **🔄 Refresh & Tarik Data Terbaru** di sidebar untuk menampilkan analisis jenis isi kiriman."
+                    )
+                else:
+                    df_goods_cat = run_query(
+                        f"""
+                        SELECT
+                            {GOODS_CATEGORY_SQL} AS kategori_barang,
+                            COUNT(DISTINCT AWB) AS jumlah_awb
+                        FROM v_inbound
+                        {where_sql} {week_clause}
+                        GROUP BY 1
+                        ORDER BY jumlah_awb DESC
+                        """
+                    )
+
+                    if not df_goods_cat.empty:
+                        total_goods_awb = int(df_goods_cat["jumlah_awb"].sum())
+                        df_goods_cat["persentase"] = (
+                            df_goods_cat["jumlah_awb"] / total_goods_awb * 100.0
+                        ).round(2)
+
+                        goods_color_map = {
+                            "Dokumen": "#1B365D",
+                            "Pakaian": "#005A9C",
+                            "Peralatan Rumah Tangga": "#60C1E5",
+                            "Makanan & Minuman": "#A0E0EF",
+                            "Elektronik": "#2563EB",
+                            "Aksesoris": "#0D9488",
+                            "Kosmetik": "#EC4899",
+                            "Lain-lain": "#94A3B8",
+                        }
+
+                        g_col1, g_col2 = st.columns([1.15, 1.35])
+                        with g_col1:
+                            with st.container(border=True):
+                                fig_goods_donut = px.pie(
+                                    df_goods_cat,
+                                    names="kategori_barang",
+                                    values="jumlah_awb",
+                                    hole=0.58,
+                                    color="kategori_barang",
+                                    color_discrete_map=goods_color_map,
+                                )
+                                fig_goods_donut.update_traces(
+                                    textposition="inside",
+                                    textinfo="percent",
+                                    marker=dict(
+                                        line=dict(color=UI_THEME["card_solid"], width=2)
+                                    ),
+                                    hovertemplate="<b>%{label}</b><br>Jumlah: %{value:,} AWB<br>Porsi: %{percent}<extra></extra>",
+                                )
+                                fig_goods_donut.update_layout(
+                                    title=dict(
+                                        text="<b>Proporsi Kategori Isi Kiriman</b>",
+                                        x=0,
+                                        font=dict(
+                                            size=15, color=UI_THEME["chart_title"]
+                                        ),
+                                    ),
+                                    annotations=[
+                                        dict(
+                                            text=f"<b>{total_goods_awb:,}</b><br><span style='font-size:11px;color:{UI_THEME['text_muted']}'>Total AWB</span>",
+                                            x=0.5,
+                                            y=0.5,
+                                            font_size=15,
+                                            font_color=UI_THEME["chart_title"],
+                                            showarrow=False,
+                                        )
+                                    ],
+                                    legend=dict(
+                                        orientation="h",
+                                        yanchor="bottom",
+                                        y=-0.28,
+                                        xanchor="center",
+                                        x=0.5,
+                                        font=dict(
+                                            size=11, color=UI_THEME["chart_font"]
+                                        ),
+                                    ),
+                                    paper_bgcolor="rgba(0,0,0,0)",
+                                    plot_bgcolor="rgba(0,0,0,0)",
+                                    margin=dict(l=10, r=10, t=42, b=55),
+                                    height=360,
+                                )
+                                st.plotly_chart(
+                                    fig_goods_donut, use_container_width=True
+                                )
+
+                        with g_col2:
+                            with st.container(border=True):
+                                df_goods_bar = df_goods_cat.sort_values(
+                                    "jumlah_awb", ascending=True
+                                )
+                                fig_goods_bar = px.bar(
+                                    df_goods_bar,
+                                    x="jumlah_awb",
+                                    y="kategori_barang",
+                                    orientation="h",
+                                    text=df_goods_bar.apply(
+                                        lambda r: f" {int(r['jumlah_awb']):,} ({r['persentase']:.2f}%)",
+                                        axis=1,
+                                    ),
+                                    color="kategori_barang",
+                                    color_discrete_map=goods_color_map,
+                                )
+                                fig_goods_bar.update_traces(
+                                    textposition="outside",
+                                    textfont=dict(
+                                        color=UI_THEME["chart_title"], size=11
+                                    ),
+                                    cliponaxis=False,
+                                )
+                                try:
+                                    fig_goods_bar.update_traces(marker_cornerradius=8)
+                                except Exception:
+                                    pass
+                                fig_goods_bar.update_layout(
+                                    title=dict(
+                                        text="<b>Jumlah &amp; Persentase per Kategori</b>",
+                                        x=0,
+                                        font=dict(
+                                            size=15, color=UI_THEME["chart_title"]
+                                        ),
+                                    ),
+                                    showlegend=False,
+                                    xaxis=dict(
+                                        showgrid=True,
+                                        gridcolor=UI_THEME["grid_color"],
+                                        title="",
+                                        tickfont=dict(color=UI_THEME["chart_font"]),
+                                    ),
+                                    yaxis=dict(
+                                        title="",
+                                        tickfont=dict(
+                                            color=UI_THEME["chart_title"], size=12
+                                        ),
+                                    ),
+                                    plot_bgcolor="rgba(0,0,0,0)",
+                                    paper_bgcolor="rgba(0,0,0,0)",
+                                    margin=dict(l=12, r=95, t=42, b=18),
+                                    height=360,
+                                )
+                                st.plotly_chart(
+                                    fig_goods_bar, use_container_width=True
+                                )
+
+                        with st.container(border=True):
+                            df_goods_tbl = df_goods_cat.rename(
+                                columns={
+                                    "kategori_barang": "Kategori Isi Kiriman",
+                                    "jumlah_awb": "Jumlah AWB",
+                                    "persentase": "Persentase (%)",
+                                }
+                            )
+                            st.dataframe(
+                                df_goods_tbl.style.format(
+                                    {
+                                        "Jumlah AWB": "{:,.0f}",
+                                        "Persentase (%)": "{:.2f}%",
+                                    }
+                                ),
+                                use_container_width=True,
+                                hide_index=True,
+                            )
+                            st.download_button(
+                                "📥 Download CSV Analisis Jenis Isi Kiriman",
+                                df_goods_tbl.to_csv(index=False).encode("utf-8"),
+                                "Analisis_Jenis_Isi_Kiriman.csv",
+                                "text/csv",
+                                key="dl_goods_category_csv",
+                            )
+                    else:
+                        st.info(
+                            "Tidak ada data jenis isi kiriman pada filter yang dipilih."
+                        )
 
                 st.markdown("---")
 
