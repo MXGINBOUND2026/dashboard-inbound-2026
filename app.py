@@ -4552,17 +4552,38 @@ try:
                                         "kategori_barang": "Kategori",
                                     },
                                 )
-                                fig_goods_line.update_traces(
-                                    line=dict(width=2.6),
-                                    marker=dict(size=6),
-                                    hovertemplate=(
-                                        "<b>%{fullData.name}</b><br>"
-                                        "Periode: %{x}<br>"
-                                        "Porsi: <b>%{y:.2f}%</b><br>"
-                                        "Jumlah: %{customdata[0]:,} / %{customdata[1]:,} AWB"
-                                        "<extra></extra>"
-                                    ),
-                                )
+                                show_goods_labels = len(chosen_goods_category) in (1, 2)
+                                if show_goods_labels:
+                                    fig_goods_line.update_traces(
+                                        mode="lines+markers+text",
+                                        texttemplate="%{customdata[0]:,}",
+                                        textposition="top center",
+                                        textfont=dict(
+                                            size=10, color=UI_THEME["chart_title"]
+                                        ),
+                                        line=dict(width=2.8),
+                                        marker=dict(size=7),
+                                        cliponaxis=False,
+                                        hovertemplate=(
+                                            "<b>%{fullData.name}</b><br>"
+                                            "Periode: %{x}<br>"
+                                            "Porsi: <b>%{y:.2f}%</b><br>"
+                                            "Jumlah: %{customdata[0]:,} / %{customdata[1]:,} AWB"
+                                            "<extra></extra>"
+                                        ),
+                                    )
+                                else:
+                                    fig_goods_line.update_traces(
+                                        line=dict(width=2.6),
+                                        marker=dict(size=6),
+                                        hovertemplate=(
+                                            "<b>%{fullData.name}</b><br>"
+                                            "Periode: %{x}<br>"
+                                            "Porsi: <b>%{y:.2f}%</b><br>"
+                                            "Jumlah: %{customdata[0]:,} / %{customdata[1]:,} AWB"
+                                            "<extra></extra>"
+                                        ),
+                                    )
                                 fig_goods_line.update_layout(
                                     plot_bgcolor="rgba(0,0,0,0)",
                                     paper_bgcolor="rgba(0,0,0,0)",
@@ -4622,6 +4643,48 @@ try:
                                 "text/csv",
                                 key="dl_goods_category_csv",
                             )
+
+                        with st.expander(
+                            "📋 Detail AWB Jenis Isi Kiriman & Export CSV (On-Demand Hemat RAM)",
+                            expanded=False,
+                        ):
+                            load_detail_goods = st.checkbox(
+                                "✅ Muat Data Detail AWB ke Memori (Klik untuk menampilkan tabel & CSV)",
+                                value=False,
+                                key="chk_load_detail_goods",
+                            )
+                            if load_detail_goods:
+                                type_col_sql = "Type_Shipment, " if has_new_schema else ""
+                                df_goods_detail_full = run_query(
+                                    f"""
+                                    SELECT AWB, {type_col_sql}GOODS_DESCR, {GOODS_CATEGORY_SQL} AS Kategori_Isi_Kiriman, Last_Inbound, WUS_DATE, RUNSHEET_NO, payment_type, age_days AS "Aging (Hari)", LAST_LOCATION, Cabang, Kecamatan, SERVICE, Status_Shipment, HRS, POD_Category, POD_DESC, WUS_REMARKS, RUNSHEET_COURIER_NAME
+                                    FROM v_inbound {where_sql} {week_clause}
+                                    ORDER BY age_days DESC
+                                    """
+                                )
+                                if not df_goods_detail_full.empty:
+                                    st.dataframe(
+                                        df_goods_detail_full.head(200),
+                                        use_container_width=True,
+                                    )
+                                    st.caption(
+                                        f"ℹ️ Ditampilkan 200 baris teratas di layar. Total data: **{len(df_goods_detail_full):,} AWB**."
+                                    )
+                                    st.download_button(
+                                        label=f"📥 Download CSV Lengkap Detail AWB Jenis Isi Kiriman ({len(df_goods_detail_full):,} AWB)",
+                                        data=df_goods_detail_full.to_csv(
+                                            index=False
+                                        ).encode("utf-8"),
+                                        file_name="Detail_AWB_Jenis_Isi_Kiriman_Full.csv",
+                                        mime="text/csv",
+                                        key="dl_goods_detail_full_csv",
+                                    )
+                                    del df_goods_detail_full
+                                    gc.collect()
+                                else:
+                                    st.info(
+                                        "Tidak ada data detail AWB pada filter yang dipilih."
+                                    )
                     else:
                         st.info(
                             "Tidak ada data jenis isi kiriman pada filter yang dipilih."
