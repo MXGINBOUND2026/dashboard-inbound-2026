@@ -238,6 +238,11 @@ date_1st_attempt_select = (
     if "DATE_1ST_ATTEMPT" in raw_csv_cols
     else "CAST(NULL AS VARCHAR) AS DATE_1ST_ATTEMPT"
 )
+goods_descr_select = (
+    "main.GOODS_DESCR"
+    if "GOODS_DESCR" in raw_csv_cols
+    else "CAST(NULL AS VARCHAR) AS GOODS_DESCR"
+)
 
 query_duckdb = f"""
     COPY (
@@ -251,7 +256,7 @@ query_duckdb = f"""
                 main.MTI_USER, main.MANIFEST_TRANSIT_SUBAGEN_NO, main.MANIFEST_TRANSIT_SUBAGEN_DATE, main.MTS_USER,
                 main.TRANSIT_MANIFEST, main.TRANSIT_MANIFEST_DATE, main.TRANSIT_MANIFEST_USER, main.RECEIVING_DATE,
                 main.OUTBOUND_MANIFEST_DATE, main.TGL_RECEIVED, main.TGL_TARIK_REPORT, main.TGL_UPDATE_STATUS_POD,
-                main.TGL_ENTRY, main.WUS_DATE, main.BILNOTE_AMOUNT, main.RUNSHEET_COURIER_NAME,
+                main.TGL_ENTRY, main.WUS_DATE, main.BILNOTE_AMOUNT, main.RUNSHEET_COURIER_NAME, {goods_descr_select},
                 ref.POD_Category AS raw_pod_category, ref.POD_DESC, ref.CEK_STATUS
             FROM read_csv_auto('{csv_pattern}', ignore_errors=true, union_by_name=true) AS main
             LEFT JOIN df_coding_ref AS ref ON CAST(main.CODING AS VARCHAR) = CAST(ref.CODE AS VARCHAR)
@@ -379,6 +384,7 @@ query_duckdb = f"""
             COALESCE(w.BILNOTE_AMOUNT, 0) AS BILNOTE_AMOUNT,
             COALESCE(w.RUNSHEET_COURIER_NAME, '-') AS RUNSHEET_COURIER_NAME,
             COALESCE(w.RUNSHEET_NO, '-') AS RUNSHEET_NO,
+            COALESCE(CAST(w.GOODS_DESCR AS VARCHAR), '-') AS GOODS_DESCR,
             CASE WHEN w.BILNOTE_AMOUNT IS NOT NULL AND TRIM(CAST(w.BILNOTE_AMOUNT AS VARCHAR)) != '' AND TRIM(CAST(w.BILNOTE_AMOUNT AS VARCHAR)) != '0' THEN 'COD' ELSE 'Non COD' END AS payment_type,
             COALESCE(w.LAST_LOCATION, 'UNKNOWN LOCATION') AS LAST_LOCATION,
             COALESCE(s.KABUPATEN, 'UNKNOWN CABANG') AS Cabang,
