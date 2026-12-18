@@ -4322,7 +4322,7 @@ try:
                         f"""
                         SELECT COUNT(DISTINCT AWB) AS total_awb_all
                         FROM v_inbound
-                        {where_sql_no_goods} {week_clause}
+                        {where_sql_no_goods}
                           AND Last_Inbound IS NOT NULL
                           AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
                           AND TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') IS NOT NULL
@@ -4340,7 +4340,7 @@ try:
                             {GOODS_CATEGORY_SQL} AS kategori_barang,
                             COUNT(DISTINCT AWB) AS jumlah_awb
                         FROM v_inbound
-                        {where_sql} {week_clause}
+                        {where_sql}
                           AND Last_Inbound IS NOT NULL
                           AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
                           AND TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M') IS NOT NULL
@@ -4529,7 +4529,7 @@ try:
                                     {g_period_select},
                                     COUNT(DISTINCT AWB) AS total_periode
                                 FROM v_inbound
-                                {where_sql_no_goods} {week_clause}
+                                {where_sql_no_goods}
                                   AND Last_Inbound IS NOT NULL
                                   AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
                                   AND {g_date_expr} IS NOT NULL
@@ -4545,7 +4545,7 @@ try:
                                     {GOODS_CATEGORY_SQL} AS kategori_barang,
                                     COUNT(DISTINCT AWB) AS jumlah_awb
                                 FROM v_inbound
-                                {where_sql} {week_clause}
+                                {where_sql}
                                   AND Last_Inbound IS NOT NULL
                                   AND TRIM(CAST(Last_Inbound AS VARCHAR)) NOT IN ('', '-')
                                   AND {g_date_expr} IS NOT NULL
@@ -4705,7 +4705,7 @@ try:
                                 df_goods_detail_full = run_query(
                                     f"""
                                     SELECT AWB, {type_col_sql}GOODS_DESCR, {GOODS_CATEGORY_SQL} AS Kategori_Isi_Kiriman, Last_Inbound, WUS_DATE, RUNSHEET_NO, payment_type, age_days AS "Aging (Hari)", LAST_LOCATION, Cabang, Kecamatan, SERVICE, Status_Shipment, HRS, POD_Category, POD_DESC, WUS_REMARKS, RUNSHEET_COURIER_NAME
-                                    FROM v_inbound {where_sql} {week_clause}
+                                    FROM v_inbound {where_sql}
                                     ORDER BY age_days DESC
                                     """
                                 )
