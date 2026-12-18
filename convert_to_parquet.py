@@ -225,7 +225,7 @@ con.register("user_id_tbl", df_user_id)
 
 csv_pattern = os.path.join(TEMP_CSV_DIR, "**", "*.csv")
 
-# Cek apakah kolom DATE_1ST_ATTEMPT tersedia di CSV sumber
+# Cek ketersediaan kolom opsional di CSV sumber
 raw_csv_cols = (
     con.execute(
         f"DESCRIBE SELECT * FROM read_csv_auto('{csv_pattern}', ignore_errors=true, union_by_name=true)"
@@ -243,6 +243,21 @@ goods_descr_select = (
     if "GOODS_DESCR" in raw_csv_cols
     else "CAST(NULL AS VARCHAR) AS GOODS_DESCR"
 )
+shipper_name_select = (
+    "main.SHIPPER_NAME"
+    if "SHIPPER_NAME" in raw_csv_cols
+    else "CAST(NULL AS VARCHAR) AS SHIPPER_NAME"
+)
+addr1_select = (
+    "main.ADDR1"
+    if "ADDR1" in raw_csv_cols
+    else "CAST(NULL AS VARCHAR) AS ADDR1"
+)
+consignee_name_select = (
+    "main.CONSIGNEE_NAME"
+    if "CONSIGNEE_NAME" in raw_csv_cols
+    else "CAST(NULL AS VARCHAR) AS CONSIGNEE_NAME"
+)
 
 query_duckdb = f"""
     COPY (
@@ -257,6 +272,7 @@ query_duckdb = f"""
                 main.TRANSIT_MANIFEST, main.TRANSIT_MANIFEST_DATE, main.TRANSIT_MANIFEST_USER, main.RECEIVING_DATE,
                 main.OUTBOUND_MANIFEST_DATE, main.TGL_RECEIVED, main.TGL_TARIK_REPORT, main.TGL_UPDATE_STATUS_POD,
                 main.TGL_ENTRY, main.WUS_DATE, main.BILNOTE_AMOUNT, main.RUNSHEET_COURIER_NAME, {goods_descr_select},
+                {shipper_name_select}, {addr1_select}, {consignee_name_select},
                 ref.POD_Category AS raw_pod_category, ref.POD_DESC, ref.CEK_STATUS
             FROM read_csv_auto('{csv_pattern}', ignore_errors=true, union_by_name=true) AS main
             LEFT JOIN df_coding_ref AS ref ON CAST(main.CODING AS VARCHAR) = CAST(ref.CODE AS VARCHAR)
@@ -385,6 +401,9 @@ query_duckdb = f"""
             COALESCE(w.RUNSHEET_COURIER_NAME, '-') AS RUNSHEET_COURIER_NAME,
             COALESCE(w.RUNSHEET_NO, '-') AS RUNSHEET_NO,
             COALESCE(CAST(w.GOODS_DESCR AS VARCHAR), '-') AS GOODS_DESCR,
+            COALESCE(CAST(w.SHIPPER_NAME AS VARCHAR), '-') AS SHIPPER_NAME,
+            COALESCE(CAST(w.ADDR1 AS VARCHAR), '-') AS ADDR1,
+            COALESCE(CAST(w.CONSIGNEE_NAME AS VARCHAR), '-') AS CONSIGNEE_NAME,
             CASE WHEN w.BILNOTE_AMOUNT IS NOT NULL AND TRIM(CAST(w.BILNOTE_AMOUNT AS VARCHAR)) != '' AND TRIM(CAST(w.BILNOTE_AMOUNT AS VARCHAR)) != '0' THEN 'COD' ELSE 'Non COD' END AS payment_type,
             COALESCE(w.LAST_LOCATION, 'UNKNOWN LOCATION') AS LAST_LOCATION,
             COALESCE(s.KABUPATEN, 'UNKNOWN CABANG') AS Cabang,
