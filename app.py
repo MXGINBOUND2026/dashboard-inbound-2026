@@ -1279,6 +1279,26 @@ try:
                 placeholder="Filter Group Service",
                 label_visibility="collapsed",
             )
+            goods_category_options = [
+                "Dokumen",
+                "Pakaian",
+                "Makanan & Minuman",
+                "Kosmetik",
+                "Elektronik",
+                "Peralatan Rumah Tangga",
+                "Aksesoris",
+                "Lain-lain",
+            ]
+            chosen_goods_category = (
+                st.multiselect(
+                    "Filter Jenis Isi Kiriman",
+                    goods_category_options,
+                    placeholder="Filter Jenis Isi Kiriman",
+                    label_visibility="collapsed",
+                )
+                if has_goods_descr
+                else []
+            )
 
             submit_filter = st.form_submit_button(
                 "🚀 Terapkan Filter", use_container_width=True
@@ -1336,6 +1356,11 @@ try:
         where_clauses_general.append(build_in_clause("Type_Shipment", chosen_type))
     if chosen_service_group:
         where_clauses_general.append(build_service_group_clause(chosen_service_group))
+    if chosen_goods_category and has_goods_descr:
+        formatted_goods = ", ".join(
+            [f"'{str(g).replace(chr(39), chr(39)*2)}'" for g in chosen_goods_category]
+        )
+        where_clauses_general.append(f"({GOODS_CATEGORY_SQL}) IN ({formatted_goods})")
 
     where_clauses_full = list(where_clauses_general)
     if chosen_status:
@@ -4424,6 +4449,152 @@ try:
                                 )
                                 st.plotly_chart(
                                     fig_goods_bar, use_container_width=True
+                                )
+
+                        # Grafik Line Tren Persentase Kedatangan per Kategori (Daily / Weekly / Monthly)
+                        with st.container(border=True):
+                            gt_col_t, gt_col_p = st.columns([1.75, 1.25])
+                            with gt_col_t:
+                                st.markdown(
+                                    "#### 📈 Tren Persentase Kedatangan per Jenis Isi Kiriman"
+                                )
+                            with gt_col_p:
+                                goods_period_options = [
+                                    "Harian (Daily)",
+                                    "Mingguan (Weekly)",
+                                    "Bulanan (Monthly)",
+                                ]
+                                if hasattr(st, "segmented_control"):
+                                    goods_trend_mode = st.segmented_control(
+                                        "Pilih Periode:",
+                                        options=goods_period_options,
+                                        default="Harian (Daily)",
+                                        label_visibility="collapsed",
+                                        key="goods_trend_period_seg",
+                                    )
+                                    if not goods_trend_mode:
+                                        goods_trend_mode = "Harian (Daily)"
+                                else:
+                                    goods_trend_mode = st.radio(
+                                        "Pilih Periode:",
+                                        options=goods_period_options,
+                                        index=0,
+                                        horizontal=True,
+                                        label_visibility="collapsed",
+                                        key="goods_trend_period_radio",
+                                    )
+
+                            g_date_expr = "TRY_STRPTIME(Last_Inbound, '%m/%d/%Y %H:%M')"
+                            if goods_trend_mode == "Harian (Daily)":
+                                g_sort_expr = f"CAST({g_date_expr} AS DATE)"
+                                g_period_select = f"STRFTIME({g_date_expr}, '%d %b %Y') AS periode, {g_sort_expr} AS sort_key"
+                            elif goods_trend_mode == "Mingguan (Weekly)":
+                                g_sort_expr = f"EXTRACT(WEEK FROM {g_date_expr})"
+                                g_period_select = f"CONCAT('Week ', CAST(CAST({g_sort_expr} AS INTEGER) AS STRING)) AS periode, {g_sort_expr} AS sort_key"
+                            else:
+                                g_sort_expr = f"STRFTIME({g_date_expr}, '%Y-%m')"
+                                g_period_select = f"STRFTIME({g_date_expr}, '%b %Y') AS periode, {g_sort_expr} AS sort_key"
+
+                            df_goods_trend = run_query(
+                                f"""
+                                SELECT
+                                    {g_period_select},
+                                    {GOODS_CATEGORY_SQL} AS kategori_barang,
+                                    COUNT(DISTINCT AWB) AS jumlah_awb
+                                FROM v_inbound
+                                {where_sql} {week_clause}
+                                  AND {g_date_expr} IS NOT NULL
+                                  AND EXTRACT(YEAR FROM {g_date_expr}) = 2026
+                                GROUP BY 1, 2, 3
+                                ORDER BY sort_key ASC, jumlah_awb DESC
+                                """
+                            )
+
+                            if not df_goods_trend.empty:
+                                df_goods_trend["total_periode"] = df_goods_trend.groupby(
+                                    "periode"
+                                )["jumlah_awb"].transform("sum")
+                                df_goods_trend["persentase"] = (
+                                    df_goods_trend["jumlah_awb"]
+                                    / df_goods_trend["total_periode"]
+                                    * 100.0
+                                ).round(2)
+
+                                g_periods_ordered = (
+                                    df_goods_trend[["periode", "sort_key"]]
+                                    .drop_duplicates()
+                                    .sort_values("sort_key")["periode"]
+                                    .tolist()
+                                )
+                                g_cat_order = (
+                                    df_goods_trend.groupby("kategori_barang")["jumlah_awb"]
+                                    .sum()
+                                    .sort_values(ascending=False)
+                                    .index.tolist()
+                                )
+
+                                fig_goods_line = px.line(
+                                    df_goods_trend,
+                                    x="periode",
+                                    y="persentase",
+                                    color="kategori_barang",
+                                    markers=True,
+                                    line_shape="spline",
+                                    category_orders={
+                                        "periode": g_periods_ordered,
+                                        "kategori_barang": g_cat_order,
+                                    },
+                                    color_discrete_map=goods_color_map,
+                                    custom_data=["jumlah_awb", "total_periode"],
+                                    labels={
+                                        "periode": "",
+                                        "persentase": "Porsi (%)",
+                                        "kategori_barang": "Kategori",
+                                    },
+                                )
+                                fig_goods_line.update_traces(
+                                    line=dict(width=2.6),
+                                    marker=dict(size=6),
+                                    hovertemplate=(
+                                        "<b>%{fullData.name}</b><br>"
+                                        "Periode: %{x}<br>"
+                                        "Porsi: <b>%{y:.2f}%</b><br>"
+                                        "Jumlah: %{customdata[0]:,} / %{customdata[1]:,} AWB"
+                                        "<extra></extra>"
+                                    ),
+                                )
+                                fig_goods_line.update_layout(
+                                    plot_bgcolor="rgba(0,0,0,0)",
+                                    paper_bgcolor="rgba(0,0,0,0)",
+                                    font=dict(color=UI_THEME["chart_font"]),
+                                    hovermode="x unified",
+                                    xaxis=dict(showgrid=False),
+                                    yaxis=dict(
+                                        title="Persentase Kedatangan (%)",
+                                        ticksuffix="%",
+                                        showgrid=True,
+                                        gridcolor=UI_THEME["grid_color"],
+                                    ),
+                                    legend=dict(
+                                        orientation="h",
+                                        yanchor="bottom",
+                                        y=1.02,
+                                        xanchor="right",
+                                        x=1,
+                                        title=dict(text=""),
+                                        font=dict(
+                                            color=UI_THEME["chart_title"], size=11
+                                        ),
+                                    ),
+                                    margin=dict(l=15, r=15, t=42, b=15),
+                                    height=360,
+                                )
+                                st.plotly_chart(
+                                    fig_goods_line, use_container_width=True
+                                )
+                            else:
+                                st.info(
+                                    "Tidak ada data tren kategori isi kiriman pada filter yang dipilih."
                                 )
 
                         with st.container(border=True):
