@@ -1109,6 +1109,15 @@ try:
         ]
     )
     has_goods_descr = "GOODS_DESCR" in schema_cols
+    has_shipper_addr_consignee = all(
+        col in schema_cols
+        for col in ["SHIPPER_NAME", "ADDR1", "CONSIGNEE_NAME"]
+    )
+    extra_party_cols_sql = (
+        "SHIPPER_NAME, ADDR1, CONSIGNEE_NAME, "
+        if has_shipper_addr_consignee
+        else ""
+    )
 
     @st.cache_data(ttl=3600, show_spinner=False)
     def get_filter_options(schema_ready):
@@ -1652,7 +1661,7 @@ try:
                     type_col_sql = "Type_Shipment, " if has_new_schema else ""
                     df_card_detail_full = run_query(
                         f"""
-                        SELECT AWB, {type_col_sql}Last_Inbound, TGL_UPDATE_STATUS_POD, RUNSHEET_NO, payment_type, age_days AS "Aging (Hari)", LAST_LOCATION, Cabang, Zona, Kecamatan, SERVICE, Status_Shipment, HRS, RUNSHEET_COURIER_NAME
+                        SELECT AWB, {type_col_sql}Last_Inbound, TGL_UPDATE_STATUS_POD, RUNSHEET_NO, payment_type, age_days AS "Aging (Hari)", LAST_LOCATION, Cabang, Zona, Kecamatan, SERVICE, Status_Shipment, HRS, {extra_party_cols_sql}RUNSHEET_COURIER_NAME
                         FROM v_inbound {where_sql} AND {card_query_filter}
                         ORDER BY age_days DESC
                         """
@@ -1702,7 +1711,6 @@ try:
                     ),
                     unsafe_allow_html=True,
                 )
-
 
                 df_aging = run_query(
                     f"""
@@ -2180,7 +2188,7 @@ try:
                         type_col_sql = "Type_Shipment, " if has_new_schema else ""
                         df_detail_full = run_query(
                             f"""
-                            SELECT AWB, {type_col_sql}Last_Inbound, WUS_DATE, RUNSHEET_NO, payment_type, age_days AS "Aging (Hari)", LAST_LOCATION, Cabang, Kecamatan, SERVICE, Status_Shipment, HRS, POD_Category, POD_DESC, WUS_REMARKS, RUNSHEET_COURIER_NAME
+                            SELECT AWB, {type_col_sql}Last_Inbound, WUS_DATE, RUNSHEET_NO, payment_type, age_days AS "Aging (Hari)", LAST_LOCATION, Cabang, Kecamatan, SERVICE, Status_Shipment, HRS, {extra_party_cols_sql}POD_Category, POD_DESC, WUS_REMARKS, RUNSHEET_COURIER_NAME
                             FROM v_inbound {where_sql} {unrunsheet_status_clause} {aging_click_clause}
                             ORDER BY age_days DESC
                             """
@@ -2212,7 +2220,7 @@ try:
                     type_col_sql = "Type_Shipment, " if has_new_schema else ""
                     df_uninbound_full = run_query(
                         f"""
-                        SELECT AWB, {type_col_sql}Cabang, Zona, Kecamatan, RUNSHEET_NO, payment_type, age_days AS "Aging from OM/HVO (Hari)", SERVICE, Status_Shipment, HRS
+                        SELECT AWB, {type_col_sql}Cabang, Zona, Kecamatan, RUNSHEET_NO, payment_type, age_days AS "Aging from OM/HVO (Hari)", SERVICE, Status_Shipment, HRS, {extra_party_cols_sql.rstrip(', ')}
                         FROM v_inbound {where_sql} AND Status_Shipment = 'UnInbound'
                         ORDER BY age_days DESC
                         """
@@ -4768,177 +4776,375 @@ try:
                         .reset_index()
                         .rename(columns={"index": "Cabang"})
                     )
-                    headers = list(pivot_with_total.columns)
+                    for col in AGING_ORDER + ["Grand Total"]:
+                        pivot_with_total[col] = pivot_with_total[col].astype(int)
 
-                    cell_values = [
-                        [
-                            f"<b>{v}</b>"
-                            for v in pivot_with_total[col].astype(str).tolist()
-                        ]
-                        if col == "Cabang"
-                        else [
-                            f"<b>{int(val):,}</b>" if val > 0 else "0"
-                            for val in pivot_with_total[col].tolist()
-                        ]
-                        for col in headers
-                    ]
+                    headers = ["Cabang"] + AGING_ORDER + ["Grand Total"]
+                    cell_texts = []
+                    cell_fills = []
+                    cell_fonts = []
 
-                    cell_colors, font_colors = [], []
-                    n_rows = len(pivot_with_total)
-
-                    for col in headers:
-                        col_color_list, col_font_list = [], []
-                        for row_idx in range(n_rows):
-                            val = pivot_with_total[col].iloc[row_idx]
-                            if row_idx == n_rows - 1:
-                                col_color_list.append(PALETTE["navy"])
+                    for col_name in headers:
+                        col_txt_list = []
+                        col_fill_list = []
+                        col_font_list = []
+                        for r_idx, row in pivot_with_total.iterrows():
+                            is_total_row = row["Cabang"] == "Grand Total"
+                            val = row[col_name]
+                            if col_name == "Cabang":
+                                col_txt_list.append(
+                                    f"<b>{val}</b>" if is_total_row else str(val)
+                                )
+                                col_fill_list.append(
+                                    PALETTE["navy"]
+                                    if is_total_row
+                                    else UI_THEME["card_solid"]
+                                )
                                 col_font_list.append(
                                     PALETTE["aqua"]
-                                    if col == "Grand Total"
-                                    else "#FFFFFF"
-                                )
-                            elif col in ["Cabang", "Grand Total"]:
-                                col_color_list.append(
-                                    PALETTE["blue"]
-                                    if col == "Grand Total"
-                                    else UI_THEME["tbl_zero_bg"]
-                                )
-                                col_font_list.append(
-                                    "#FFFFFF"
-                                    if col == "Grand Total"
+                                    if is_total_row
                                     else UI_THEME["chart_title"]
                                 )
+                            elif col_name == "Grand Total":
+                                col_txt_list.append(f"<b>{val:,}</b>")
+                                col_fill_list.append(
+                                    PALETTE["navy"]
+                                    if is_total_row
+                                    else PALETTE["blue"]
+                                )
+                                col_font_list.append("#FFFFFF")
                             else:
-                                if val <= 0:
-                                    col_color_list.append(UI_THEME["tbl_zero_bg"])
+                                if val == 0:
+                                    col_txt_list.append("")
+                                    col_fill_list.append(
+                                        PALETTE["navy"]
+                                        if is_total_row
+                                        else UI_THEME["tbl_zero_bg"]
+                                    )
                                     col_font_list.append(UI_THEME["tbl_zero_fg"])
-                                elif col == "H+0":
-                                    col_color_list.append("#28a745")
-                                    col_font_list.append("#ffffff")
-                                elif col in ["H+1", "H+2"]:
-                                    col_color_list.append("#ffc107")
-                                    col_font_list.append("#000000")
-                                elif col in [
-                                    "H+3",
-                                    "H+4",
-                                    "H+5",
-                                    "H+6",
-                                    "H+7",
-                                    ">H+7",
-                                ]:
-                                    col_color_list.append("#dc3545")
-                                    col_font_list.append("#ffffff")
                                 else:
-                                    col_color_list.append(UI_THEME["tbl_zero_bg"])
-                                    col_font_list.append(UI_THEME["chart_title"])
-                        cell_colors.append(col_color_list)
-                        font_colors.append(col_font_list)
+                                    col_txt_list.append(
+                                        f"<b>{val:,}</b>"
+                                        if is_total_row
+                                        else f"{val:,}"
+                                    )
+                                    if is_total_row:
+                                        col_fill_list.append(PALETTE["navy"])
+                                        col_font_list.append(PALETTE["aqua"])
+                                    elif col_name == "H+0":
+                                        col_fill_list.append("#28a745")
+                                        col_font_list.append("#FFFFFF")
+                                    elif col_name in ["H+1", "H+2"]:
+                                        col_fill_list.append("#ffc107")
+                                        col_font_list.append("#1B365D")
+                                    else:
+                                        col_fill_list.append("#dc3545")
+                                        col_font_list.append("#FFFFFF")
+                        cell_texts.append(col_txt_list)
+                        cell_fills.append(col_fill_list)
+                        cell_fonts.append(col_font_list)
 
-                    st.markdown(
-                        '<div class="sla-legend">'
-                        '<span><i class="dot-green"></i><b>H+0</b>: Hijau (Fresh / On-Time)</span>'
-                        '<span><i class="dot-yellow"></i><b>H+1 – H+2</b>: Kuning (Warning SLA)</span>'
-                        '<span><i class="dot-red"></i><b>H+3 – &gt;H+7</b>: Merah (Overdue / Critical)</span>'
-                        '<span><i class="dot-zero"></i><b>0</b>: Tidak Ada Backlog</span>'
-                        "</div>",
-                        unsafe_allow_html=True,
+                    with st.container(border=True):
+                        st.markdown(f"#### {title_text}")
+                        st.markdown(
+                            '<div class="sla-legend">'
+                            '<span><i class="dot-zero"></i><b>Kosong</b>: 0 AWB</span>'
+                            '<span><i class="dot-green"></i><b>Hijau</b>: H+0 (SLA Aman)</span>'
+                            '<span><i class="dot-yellow"></i><b>Kuning</b>: H+1 &amp; H+2 (Warning)</span>'
+                            '<span><i class="dot-red"></i><b>Merah</b>: H+3 ke atas (Over SLA)</span>'
+                            "</div>",
+                            unsafe_allow_html=True,
+                        )
+                        fig_table = go.Figure(
+                            data=[
+                                go.Table(
+                                    header=dict(
+                                        values=[f"<b>{h}</b>" for h in headers],
+                                        fill_color=PALETTE["navy"],
+                                        line_color=PALETTE["cyan"],
+                                        align=[
+                                            "left" if h == "Cabang" else "center"
+                                            for h in headers
+                                        ],
+                                        font=dict(color="#FFFFFF", size=12),
+                                        height=36,
+                                    ),
+                                    cells=dict(
+                                        values=cell_texts,
+                                        fill_color=cell_fills,
+                                        line_color="#334155"
+                                        if IS_DARK
+                                        else "#CBD5E1",
+                                        align=[
+                                            "left" if h == "Cabang" else "center"
+                                            for h in headers
+                                        ],
+                                        font=dict(color=cell_fonts, size=12),
+                                        height=32,
+                                    ),
+                                )
+                            ]
+                        )
+                        fig_table.update_layout(
+                            margin=dict(l=2, r=2, t=4, b=4),
+                            paper_bgcolor="rgba(0,0,0,0)",
+                            plot_bgcolor="rgba(0,0,0,0)",
+                            height=max(260, (len(pivot_with_total) + 1) * 34 + 25),
+                        )
+                        st.plotly_chart(fig_table, use_container_width=True)
+                        st.download_button(
+                            download_label,
+                            pivot_with_total.to_csv(index=False).encode("utf-8"),
+                            csv_filename,
+                            "text/csv",
+                        )
+
+                st.subheader("🚨 Matrix SLA Aging UnRunsheet (+PRA) per Cabang")
+                df_matrix_unrun = run_query(
+                    f"""
+                    SELECT Cabang, aging_group, COUNT(DISTINCT AWB) AS total_awb
+                    FROM v_inbound {where_sql}
+                    AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA')
+                    AND Cabang IN ('Malang', 'Batu', 'Blitar', 'Kepanjen', 'Bululawang', 'Turen')
+                    AND aging_group IN ('H+0', 'H+1', 'H+2', 'H+3', 'H+4', 'H+5', 'H+6', 'H+7', '>H+7')
+                    GROUP BY Cabang, aging_group
+                    """
+                )
+                render_sla_matrix_table(
+                    df_matrix_unrun,
+                    "🚨 Infografis Status SLA UnRunsheet per Cabang",
+                    "Matrix_SLA_UnRunsheet.csv",
+                    "📥 Download CSV Matrix SLA UnRunsheet",
+                )
+
+                st.markdown("---")
+                st.subheader(
+                    "🚚 Matrix SLA Inbound to Success Delivery per Cabang"
+                )
+                df_matrix_succ = run_query(
+                    f"""
+                    SELECT Cabang, wus_aging_group AS aging_group, COUNT(DISTINCT AWB) AS total_awb
+                    FROM v_inbound {where_sql}
+                    AND Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER')
+                    AND Cabang IN ('Malang', 'Batu', 'Blitar', 'Kepanjen', 'Bululawang', 'Turen')
+                    AND wus_aging_group IN ('H+0', 'H+1', 'H+2', 'H+3', 'H+4', 'H+5', 'H+6', 'H+7', '>H+7')
+                    GROUP BY Cabang, wus_aging_group
+                    """
+                )
+                render_sla_matrix_table(
+                    df_matrix_succ,
+                    "🚚 Infografis SLA Inbound to Success Delivery per Cabang",
+                    "Matrix_SLA_Success_Delivery.csv",
+                    "📥 Download CSV Matrix SLA Success Delivery",
+                )
+
+                st.markdown("---")
+                st.subheader(
+                    "📊 Matrix SLA Monitoring UnHRS (Success & Undelivery)"
+                )
+                col_h1, col_h2 = st.columns(2)
+                with col_h1:
+                    st.markdown("**✅ Success UnHRS (MXG)**")
+                    df_unhrs_succ = run_query(
+                        f"""
+                        SELECT Cabang, aging_group, COUNT(DISTINCT AWB) AS total_awb
+                        FROM v_inbound {where_sql}
+                        AND Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER')
+                        AND (HRS = 'UnHRS' OR HRS = '-' OR HRS IS NULL)
+                        AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%'
+                        AND Cabang IN ('Malang', 'Batu', 'Blitar', 'Kepanjen', 'Bululawang', 'Turen')
+                        AND aging_group IN ('H+0', 'H+1', 'H+2', 'H+3', 'H+4', 'H+5', 'H+6', 'H+7', '>H+7')
+                        GROUP BY Cabang, aging_group
+                        """
+                    )
+                    render_sla_matrix_table(
+                        df_unhrs_succ,
+                        "SLA Success UnHRS",
+                        "Matrix_SLA_Success_UnHRS.csv",
+                        "📥 Download CSV Success UnHRS",
                     )
 
-                    fig_table = go.Figure(
-                        data=[
-                            go.Table(
-                                columnwidth=[1.3]
-                                + [0.85] * (len(headers) - 2)
-                                + [1.1],
-                                header=dict(
-                                    values=[f"<b>{h}</b>" for h in headers],
-                                    fill_color=PALETTE["navy"],
-                                    line_color=PALETTE["cyan"],
-                                    align=[
-                                        "left" if h == "Cabang" else "center"
-                                        for h in headers
-                                    ],
-                                    font=dict(color="#FFFFFF", size=13),
-                                    height=34,
+                with col_h2:
+                    st.markdown("**❌ Undel UnHRS (MXG)**")
+                    df_unhrs_undel = run_query(
+                        f"""
+                        SELECT Cabang, aging_group, COUNT(DISTINCT AWB) AS total_awb
+                        FROM v_inbound {where_sql}
+                        AND Status_Shipment = 'UNDELIVERY'
+                        AND (HRS = 'UnHRS' OR HRS = '-' OR HRS IS NULL)
+                        AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%'
+                        AND Cabang IN ('Malang', 'Batu', 'Blitar', 'Kepanjen', 'Bululawang', 'Turen')
+                        AND aging_group IN ('H+0', 'H+1', 'H+2', 'H+3', 'H+4', 'H+5', 'H+6', 'H+7', '>H+7')
+                        GROUP BY Cabang, aging_group
+                        """
+                    )
+                    render_sla_matrix_table(
+                        df_unhrs_undel,
+                        "SLA Undel UnHRS",
+                        "Matrix_SLA_Undel_UnHRS.csv",
+                        "📥 Download CSV Undel UnHRS",
+                    )
+
+                st.markdown("---")
+                st.subheader(
+                    "⚡ Analisis Trend Kepatuhan SLA HRS (POD Date ➔ WUS Date)"
+                )
+
+                df_hrs_trend_all = run_query(
+                    f"""
+                    SELECT 
+                        pod_week_num,
+                        COUNT(DISTINCT CASE WHEN Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER') AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' AND UPPER(TRIM(Zona)) IN ('A', 'B') THEN AWB END) AS succ_ab_tot,
+                        COUNT(DISTINCT CASE WHEN Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER') AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' AND UPPER(TRIM(Zona)) IN ('A', 'B') AND HRS IN ('HRS', 'HOC', 'HRI') AND hrs_aging_group = 'H+0' THEN AWB END) AS succ_ab_tgt,
+                        
+                        COUNT(DISTINCT CASE WHEN Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER') AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' AND UPPER(TRIM(Zona)) = 'C' THEN AWB END) AS succ_c_tot,
+                        COUNT(DISTINCT CASE WHEN Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER') AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' AND UPPER(TRIM(Zona)) = 'C' AND HRS IN ('HRS', 'HOC', 'HRI') AND hrs_aging_group IN ('H+0', 'H+1') THEN AWB END) AS succ_c_tgt,
+
+                        COUNT(DISTINCT CASE WHEN Status_Shipment = 'UNDELIVERY' AND UPPER(TRIM(Zona)) IN ('A', 'B') THEN AWB END) AS undel_ab_tot,
+                        COUNT(DISTINCT CASE WHEN Status_Shipment = 'UNDELIVERY' AND UPPER(TRIM(Zona)) IN ('A', 'B') AND HRS IN ('HRS', 'HOC', 'HRI') AND hrs_aging_group = 'H+0' THEN AWB END) AS undel_ab_tgt,
+
+                        COUNT(DISTINCT CASE WHEN Status_Shipment = 'UNDELIVERY' AND UPPER(TRIM(Zona)) = 'C' THEN AWB END) AS undel_c_tot,
+                        COUNT(DISTINCT CASE WHEN Status_Shipment = 'UNDELIVERY' AND UPPER(TRIM(Zona)) = 'C' AND HRS IN ('HRS', 'HOC', 'HRI') AND hrs_aging_group IN ('H+0', 'H+1') THEN AWB END) AS undel_c_tgt
+                    FROM v_inbound {where_sql}
+                    AND pod_week_num IS NOT NULL
+                    GROUP BY pod_week_num
+                    ORDER BY pod_week_num ASC
+                    """
+                )
+
+                if not df_hrs_trend_all.empty:
+                    df_hrs_trend_all["week_label"] = "Week " + df_hrs_trend_all[
+                        "pod_week_num"
+                    ].astype(int).astype(str)
+                    df_hrs_trend_all["succ_ab_pct"] = (
+                        df_hrs_trend_all["succ_ab_tgt"]
+                        / df_hrs_trend_all["succ_ab_tot"].replace(0, pd.NA)
+                        * 100
+                    ).fillna(0)
+                    df_hrs_trend_all["succ_c_pct"] = (
+                        df_hrs_trend_all["succ_c_tgt"]
+                        / df_hrs_trend_all["succ_c_tot"].replace(0, pd.NA)
+                        * 100
+                    ).fillna(0)
+                    df_hrs_trend_all["undel_ab_pct"] = (
+                        df_hrs_trend_all["undel_ab_tgt"]
+                        / df_hrs_trend_all["undel_ab_tot"].replace(0, pd.NA)
+                        * 100
+                    ).fillna(0)
+                    df_hrs_trend_all["undel_c_pct"] = (
+                        df_hrs_trend_all["undel_c_tgt"]
+                        / df_hrs_trend_all["undel_c_tot"].replace(0, pd.NA)
+                        * 100
+                    ).fillna(0)
+
+                    def plot_trend_area(df, y_col, title, color_hex):
+                        fig = px.area(
+                            df,
+                            x="week_label",
+                            y=y_col,
+                            markers=True,
+                            line_shape="spline",
+                            text=df[y_col].apply(lambda x: f"{x:.1f}%"),
+                        )
+                        fig.update_traces(
+                            line=dict(color=color_hex, width=2.8),
+                            textposition="top center",
+                            textfont=dict(
+                                color=UI_THEME["chart_title"], size=11
+                            ),
+                        )
+                        fig.add_hline(
+                            y=95.0,
+                            line_dash="dash",
+                            line_color="#28a745",
+                            annotation_text="Target: 95%",
+                            annotation_font_color="#28a745",
+                        )
+                        fig.update_layout(
+                            title=dict(
+                                text=f"<b>{title}</b>",
+                                x=0,
+                                font=dict(
+                                    size=13, color=UI_THEME["chart_title"]
                                 ),
-                                cells=dict(
-                                    values=cell_values,
-                                    fill_color=cell_colors,
-                                    line_color="#334155" if IS_DARK else "#CBD5E1",
-                                    align=[
-                                        "left" if h == "Cabang" else "center"
-                                        for h in headers
-                                    ],
-                                    font=dict(color=font_colors, size=12),
-                                    height=30,
+                            ),
+                            yaxis=dict(
+                                range=[0, 108],
+                                title="% SLA",
+                                showgrid=True,
+                                gridcolor=UI_THEME["grid_color"],
+                                tickfont=dict(color=UI_THEME["chart_font"]),
+                            ),
+                            xaxis=dict(
+                                title="",
+                                tickfont=dict(color=UI_THEME["chart_font"]),
+                            ),
+                            plot_bgcolor="rgba(0,0,0,0)",
+                            paper_bgcolor="rgba(0,0,0,0)",
+                            margin=dict(l=12, r=12, t=42, b=16),
+                            height=280,
+                        )
+                        return fig
+
+                    tc1, tc2 = st.columns(2)
+                    with tc1:
+                        with st.container(border=True):
+                            st.plotly_chart(
+                                plot_trend_area(
+                                    df_hrs_trend_all,
+                                    "succ_ab_pct",
+                                    "Success UnHRS (Zona A&B | H+0)",
+                                    PALETTE["blue"],
                                 ),
+                                use_container_width=True,
                             )
-                        ]
-                    )
-                    fig_table.update_layout(
-                        title=dict(
-                            text=f"<b>{title_text}</b>",
-                            x=0,
-                            font=dict(size=15, color=UI_THEME["chart_title"]),
-                        ),
-                        margin=dict(l=5, r=5, t=42, b=5),
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        height=max(260, (n_rows + 1) * 32 + 55),
-                    )
+                    with tc2:
+                        with st.container(border=True):
+                            st.plotly_chart(
+                                plot_trend_area(
+                                    df_hrs_trend_all,
+                                    "succ_c_pct",
+                                    "Success UnHRS (Zona C | ≤H+1)",
+                                    PALETTE["cyan"],
+                                ),
+                                use_container_width=True,
+                            )
 
-                    st.plotly_chart(fig_table, use_container_width=True)
-                    st.download_button(
-                        download_label,
-                        pivot_with_total.to_csv(index=False).encode("utf-8"),
-                        csv_filename,
-                        "text/csv",
-                    )
-
-                with st.expander(
-                    "📊 5. Matrix Infografis UnRunsheet Per Cabang", expanded=False
-                ):
-                    df_unrun = run_query(
-                        f"SELECT Cabang, aging_group, COUNT(DISTINCT AWB) AS total_awb FROM v_inbound {where_sql} AND Status_Shipment IN ('UnRunsheet', 'UnRunsheet with PRA') GROUP BY Cabang, aging_group"
-                    )
-                    render_sla_matrix_table(
-                        df_unrun,
-                        "Matrix SLA UnRunsheet Per Cabang",
-                        "Matrix_UnRunsheet_Cabang.csv",
-                        "📥 Download Data Matrix UnRunsheet (CSV)",
-                    )
-
-                with st.expander(
-                    "📊 6. Matrix Infografis Success UnHRS Per Cabang", expanded=False
-                ):
-                    df_succ = run_query(
-                        f"SELECT Cabang, wus_aging_group AS aging_group, COUNT(DISTINCT AWB) AS total_awb FROM v_inbound {where_sql} {week_clause} AND Status_Shipment IN ('SUCCESS DELIVERY', 'SUCCESS RETURN SHIPPER') AND (HRS = 'UnHRS' OR HRS = '-' OR HRS IS NULL) AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' GROUP BY Cabang, wus_aging_group"
-                    )
-                    render_sla_matrix_table(
-                        df_succ,
-                        "Matrix SLA Success UnHRS Per Cabang",
-                        "Matrix_Success_UnHRS_Cabang.csv",
-                        "📥 Download Data Matrix Success UnHRS (CSV)",
-                    )
-
-                with st.expander(
-                    "📊 7. Matrix Infografis Undel UnHRS Per Cabang", expanded=False
-                ):
-                    df_undel = run_query(
-                        f"SELECT Cabang, wus_aging_group AS aging_group, COUNT(DISTINCT AWB) AS total_awb FROM v_inbound {where_sql} {week_clause} AND Status_Shipment = 'UNDELIVERY' AND (HRS = 'UnHRS' OR HRS = '-' OR HRS IS NULL) AND UPPER(COALESCE(RUNSHEET_NO, '')) LIKE '%MXG%' GROUP BY Cabang, wus_aging_group"
-                    )
-                    render_sla_matrix_table(
-                        df_undel,
-                        "Matrix SLA Undel UnHRS Per Cabang",
-                        "Matrix_Undel_UnHRS_Cabang.csv",
-                        "📥 Download Data Matrix Undel UnHRS (CSV)",
-                    )
-
+                    tc3, tc4 = st.columns(2)
+                    with tc3:
+                        with st.container(border=True):
+                            st.plotly_chart(
+                                plot_trend_area(
+                                    df_hrs_trend_all,
+                                    "undel_ab_pct",
+                                    "Undel UnHRS (Zona A&B | H+0)",
+                                    UI_THEME["zona_c_line"],
+                                ),
+                                use_container_width=True,
+                            )
+                    with tc4:
+                        with st.container(border=True):
+                            st.plotly_chart(
+                                plot_trend_area(
+                                    df_hrs_trend_all,
+                                    "undel_c_pct",
+                                    "Undel UnHRS (Zona C | ≤H+1)",
+                                    "#dc3545",
+                                ),
+                                use_container_width=True,
+                            )
+                else:
+                    st.info("Tidak ada data trend mingguan HRS yang tersedia.")
         else:
-            st.warning(
-                "🔐 Masukkan password 'Summary Exec' yang benar di sidebar kiri untuk melihat halaman ini."
+            st.markdown(
+                f'<div class="kpi-card" style="max-width:520px;margin:40px auto;text-align:center;padding:30px;">'
+                f'<div style="font-size:36px;margin-bottom:8px;">🔐</div>'
+                f'<div style="font-size:18px;font-weight:800;color:{UI_THEME["text_primary"]};">Halaman Executive Terproteksi</div>'
+                f'<div style="font-size:13px;color:{UI_THEME["text_secondary"]};margin-top:6px;">'
+                f"Masukkan password <b>Summary Exec</b> pada panel sidebar di sebelah kiri untuk membuka Executive SLA Scorecard &amp; Analytics."
+                f"</div></div>",
+                unsafe_allow_html=True,
             )
 
-except Exception as main_err:
-    st.error("⚠️ Terjadi masalah saat mengolah data dashboard:")
-    st.exception(main_err)
+except Exception as e:
+    st.error(f"Terjadi kesalahan eksekusi: {e}")
